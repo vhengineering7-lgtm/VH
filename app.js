@@ -197,7 +197,19 @@ const I18N = {
     btnToJob: "To Job",
     allTimeLabel: "All Time",
     totalLabel: "Total",
-    notLinkedOption: "General / Not linked to a job"
+    notLinkedOption: "General / Not linked to a job",
+    mbNavHome: "Home",
+    mbNavJobs: "Jobs",
+    mbNavHomeCash: "Home Cash",
+    mbNavMore: "More",
+    mbQuickAddTitle: "Quick Add",
+    mbMenuTitle: "Menu",
+    mbNetCashFlow: "Company Cash Balance",
+    mbCashIn: "Cash In",
+    mbCashOut: "Cash Out",
+    mbSeeAll: "See all",
+    mbLeftToCollect: "Left to collect",
+    mbActive: "active"
   },
   si: {
     brandTagline: "වැඩපොළ සහ ගිණුම් පද්ධතිය",
@@ -381,7 +393,19 @@ const I18N = {
     btnToJob: "වැඩක් ලෙස",
     allTimeLabel: "සියලුම කාලය",
     totalLabel: "එකතුව",
-    notLinkedOption: "සාමාන්‍ය / වැඩකට සම්බන්ධ නැත"
+    notLinkedOption: "සාමාන්‍ය / වැඩකට සම්බන්ධ නැත",
+    mbNavHome: "මුල් පිටුව",
+    mbNavJobs: "වැඩ",
+    mbNavHomeCash: "Home මුදල්",
+    mbNavMore: "තවත්",
+    mbQuickAddTitle: "ඉක්මන් ඇතුළත් කිරීම",
+    mbMenuTitle: "මෙනුව",
+    mbNetCashFlow: "සමාගම් මුදල් ශේෂය",
+    mbCashIn: "Cash In (ලැබීම්)",
+    mbCashOut: "Cash Out (පිටවීම්)",
+    mbSeeAll: "සියල්ල",
+    mbLeftToCollect: "අයවීමට ඇති මුදල",
+    mbActive: "ක්‍රියාකාරී"
   }
 };
 
@@ -851,6 +875,9 @@ function switchTab(tabName) {
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
+  document.querySelectorAll(".mb-nav-item[data-tab]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.tab === tabName);
+  });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
   });
@@ -896,7 +923,10 @@ function renderAll() {
 }
 
 function renderBrand() {
-  document.getElementById("sidebarCompanyName").textContent = state.settings.companyName || "VH Engineering";
+  const name = state.settings.companyName || "VH Engineering";
+  document.getElementById("sidebarCompanyName").textContent = name;
+  const mbTitle = document.getElementById("mobileCompanyTitle");
+  if (mbTitle) mbTitle.textContent = name;
   document.getElementById("allMonthsBtn").classList.toggle("active-filter", selectedMonth === "all");
 }
 
@@ -933,6 +963,88 @@ function renderDashboard() {
   netEl.textContent = formatMoney(remainingCash);
   netEl.style.color = remainingCash >= 0 ? "var(--success)" : "var(--danger)";
   document.getElementById("kpiNetProfitSub").textContent = `${t("repBusinessProfit")}: ${formatMoney(businessProfit)}`;
+
+  const mbDashEl = document.getElementById("mobileDashboardCards");
+  if (mbDashEl) {
+    const jobsCollectBalance = jobs.reduce((s, j) => s + Math.max(0, (Number(j.price) || 0) - getJobPaidTotal(j.id)), 0);
+    const activeJobsCount = jobs.filter((j) => j.status !== "Completed").length;
+    const totalOutflow = expenseTotal + homeTotal;
+    const periodText = formatMonthLabel(selectedMonth);
+    mbDashEl.innerHTML = `
+      <div class="mb-hero-card">
+        <div class="mb-card-top">
+          <span class="mb-muted">${escapeHtml(t("mbNetCashFlow"))}</span>
+          <span class="mb-pill ${remainingCash >= 0 ? "mb-pill-green" : "mb-pill-red"}">${remainingCash >= 0 ? "↗" : "↘"} ${escapeHtml(periodText)}</span>
+        </div>
+        <div class="mb-hero-val">${formatMoney(remainingCash)}</div>
+        <div class="mb-hero-sub">${escapeHtml(periodText)}</div>
+        <div class="mb-card-divider"></div>
+        <div class="mb-card-foot">
+          <span class="mb-muted">${escapeHtml(t("repBusinessProfit"))}</span>
+          <strong class="${businessProfit >= 0 ? "mb-text-green" : "mb-text-red"}">${formatMoney(businessProfit)}</strong>
+        </div>
+      </div>
+
+      <div class="mb-pair-grid">
+        <div class="mb-mini-card" onclick="switchTab('income')">
+          <div class="mb-card-top">
+            <span class="mb-circle-icon mb-icon-green">↑</span>
+            <span class="mb-pill mb-pill-green">${income.length}</span>
+          </div>
+          <div class="mb-mini-label">${escapeHtml(t("mbCashIn"))}</div>
+          <div class="mb-mini-val mb-text-green">+${formatMoney(incomeTotal)}</div>
+          <div class="mb-card-divider"></div>
+          <div class="mb-mini-sub"><span class="mb-dot mb-dot-green"></span>${escapeHtml(t("kpiJobsValue"))}</div>
+          <div class="mb-mini-sub-val">${formatMoney(jobsTotal)}</div>
+        </div>
+
+        <div class="mb-mini-card" onclick="switchTab('expenses')">
+          <div class="mb-card-top">
+            <span class="mb-circle-icon mb-icon-red">↓</span>
+            <span class="mb-pill mb-pill-red">${expenses.length}</span>
+          </div>
+          <div class="mb-mini-label">${escapeHtml(t("mbCashOut"))}</div>
+          <div class="mb-mini-val mb-text-red">-${formatMoney(totalOutflow)}</div>
+          <div class="mb-card-divider"></div>
+          <div class="mb-mini-sub"><span class="mb-dot mb-dot-red"></span>${escapeHtml(t("navExpenses"))}</div>
+          <div class="mb-mini-sub-val">${formatMoney(expenseTotal)}</div>
+        </div>
+      </div>
+
+      <div class="mb-projects-card" onclick="switchTab('jobs')">
+        <div class="mb-card-top">
+          <div class="mb-proj-title">
+            <span class="mb-circle-icon mb-icon-green">💼</span>
+            <strong>${escapeHtml(t("navJobs"))}</strong>
+          </div>
+          <span class="mb-see-all">${escapeHtml(t("mbSeeAll"))} &rsaquo;</span>
+        </div>
+        <div class="mb-muted" style="margin-top:8px;">${escapeHtml(t("mbLeftToCollect"))}</div>
+        <div class="mb-proj-val">${formatMoney(jobsCollectBalance)}</div>
+        <div class="mb-proj-footer">
+          <span class="mb-pill mb-pill-green">${activeJobsCount} ${escapeHtml(t("mbActive"))}</span>
+          <span class="mb-muted">${jobs.length} ${escapeHtml(t("repJobsCount"))}</span>
+        </div>
+      </div>
+
+      <div class="mb-home-card" onclick="switchTab('home')">
+        <div class="mb-card-top">
+          <strong>${escapeHtml(t("navHomeDeposit"))}</strong>
+          <span class="mb-see-all">${escapeHtml(t("mbSeeAll"))} &rsaquo;</span>
+        </div>
+        <div class="mb-home-row">
+          <div>
+            <span class="mb-muted">${escapeHtml(t("homeSummaryBalance"))}</span>
+            <div class="mb-home-val">${formatMoney(homeTotals.balance)}</div>
+          </div>
+          <div class="mb-home-splits">
+            <div class="mb-text-green">+${formatMoney(homeTotals.depositTotal)}</div>
+            <div class="mb-text-red">-${formatMoney(homeTotals.cashOutTotal)}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   const maxBar = Math.max(jobsTotal, incomeTotal, expenseTotal, homeTotal, 1);
   document.getElementById("cashflowBars").innerHTML = `
@@ -1834,6 +1946,15 @@ function disconnectCloud() {
 }
 
 // Mobile Connect Modal
+function openMobileAddModal() {
+  if (isViewOnly()) return;
+  document.getElementById("mobileAddModal").hidden = false;
+}
+
+function openMobileMoreModal() {
+  document.getElementById("mobileMoreModal").hidden = false;
+}
+
 async function openMobileConnectModal() {
   if (isViewOnly()) return;
   document.getElementById("mobileModal").hidden = false;

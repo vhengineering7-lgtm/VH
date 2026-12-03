@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
+  <meta name="theme-color" content="#0b1014" />
   <title>VH Engineering — Company Management</title>
   <link rel="icon" type="image/x-icon" href="app.ico" />
   <link rel="apple-touch-icon" href="icon-192.png" />
@@ -72,6 +72,20 @@
 
     <!-- Main Content -->
     <div class="main-area">
+      <!-- Mobile Dark Fintech Header (visible on mobile only) -->
+      <div class="mobile-app-header no-print">
+        <button type="button" class="mobile-menu-btn" onclick="openMobileMoreModal()" aria-label="Menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="mobile-header-title">
+          <div id="mobileCompanyTitle" class="mobile-greet">VH Engineering</div>
+          <div id="mobileCompanySub" class="mobile-sub" data-i18n="brandTagline">Workshop &amp; Accounts</div>
+        </div>
+        <div class="mobile-avatar-wrap" onclick="switchTab(isViewOnly() ? 'jobs' : 'dashboard')">
+          <img src="icon-192.png" alt="Logo" />
+        </div>
+      </div>
+
       <!-- Top Header Bar -->
       <header class="topbar no-print">
         <div class="topbar-left" style="display:flex; align-items:center; gap:10px;">
@@ -95,6 +109,9 @@
 
       <!-- TAB 1: DASHBOARD -->
       <section id="tab-dashboard" class="tab-panel active no-print">
+        <!-- Mobile Fintech Dashboard Cards (mobile only) -->
+        <div id="mobileDashboardCards" class="mobile-dash-cards"></div>
+
         <div class="quick-actions">
           <button type="button" class="btn btn-accent" onclick="openJobModal()">+ <span data-i18n="addJobBtn">Add New Job</span></button>
           <button type="button" class="btn btn-success" onclick="openIncomeModal()">+ <span data-i18n="addIncomeBtn">Record Money Received</span></button>
@@ -803,6 +820,89 @@
           <button type="submit" class="btn btn-primary" data-i18n="saveBtn">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Mobile Floating + Action Button -->
+  <button type="button" id="mobileFab" class="mobile-fab no-print" onclick="openMobileAddModal()" aria-label="Quick Add">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" width="26" height="26"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+  </button>
+
+  <!-- Mobile Bottom Navigation Bar -->
+  <nav id="mobileBottomNav" class="mobile-bottom-nav no-print" aria-label="Mobile Navigation">
+    <button type="button" class="mb-nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="mbNavHome">Home</span>
+    </button>
+    <button type="button" class="mb-nav-item" data-tab="jobs" onclick="switchTab('jobs')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+      <span data-i18n="mbNavJobs">Jobs</span>
+    </button>
+    <button type="button" class="mb-nav-item" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="mbNavHomeCash">Home Cash</span>
+    </button>
+    <button type="button" class="mb-nav-item mb-more-btn" onclick="openMobileMoreModal()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span data-i18n="mbNavMore">More</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: MOBILE QUICK ADD -->
+  <div id="mobileAddModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card mobile-sheet">
+      <div class="modal-header">
+        <h3 data-i18n="mbQuickAddTitle">Quick Add</h3>
+        <button type="button" class="icon-close" onclick="closeModal('mobileAddModal')">&times;</button>
+      </div>
+      <div class="mobile-sheet-grid">
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openJobModal();">
+          <span class="sheet-icon sa-orange">+</span>
+          <span data-i18n="addJobBtn">Add New Job</span>
+        </button>
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openIncomeModal();">
+          <span class="sheet-icon sa-green">↑</span>
+          <span data-i18n="addIncomeBtn">Record Money Received</span>
+        </button>
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openExpenseModal();">
+          <span class="sheet-icon sa-red">↓</span>
+          <span data-i18n="addExpenseBtn">Add Expense</span>
+        </button>
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openHomeModal(null, 'deposit');">
+          <span class="sheet-icon sa-purple">+</span>
+          <span data-i18n="addHomeBtn">Add Home Deposit</span>
+        </button>
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openHomeModal(null, 'cashout');">
+          <span class="sheet-icon sa-red">−</span>
+          <span data-i18n="addHomeCashOutBtn">Home Cash Out</span>
+        </button>
+        <button type="button" class="sheet-action-btn" onclick="closeModal('mobileAddModal'); openDocModal(null, 'Quotation');">
+          <span class="sheet-icon sa-blue">▤</span>
+          <span data-i18n="addQuotationBtn">New Quotation / Invoice</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: MOBILE MORE MENU -->
+  <div id="mobileMoreModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card mobile-sheet">
+      <div class="modal-header">
+        <h3 data-i18n="mbMenuTitle">Menu</h3>
+        <button type="button" class="icon-close" onclick="closeModal('mobileMoreModal')">&times;</button>
+      </div>
+      <div class="mobile-more-list">
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('income');" data-i18n="navIncome">Money Received</button>
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('expenses');" data-i18n="navExpenses">Expenses</button>
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('docs');" data-i18n="navDocs">Quotations &amp; Invoices</button>
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('report');" data-i18n="navReport">Monthly PDF Report</button>
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('settings');" data-i18n="navSettings">Settings &amp; Backup</button>
+        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); openMobileConnectModal();" data-i18n="mobileConnectBtn">Connect Mobile</button>
+        <div class="more-lang-row">
+          <button type="button" class="btn btn-ghost" onclick="setLanguage('en'); closeModal('mobileMoreModal');">English</button>
+          <button type="button" class="btn btn-ghost" onclick="setLanguage('si'); closeModal('mobileMoreModal');">සිංහල</button>
+        </div>
+      </div>
     </div>
   </div>
 

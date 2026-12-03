@@ -4,8 +4,8 @@
   "description": "VH Engineering — Workshop, Jobs, Accounts & Billing",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
+  "background_color": "#0b1014",
+  "theme_color": "#0b1014",
   "icons": [
     {
       "src": "icon-192.png",

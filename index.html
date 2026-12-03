@@ -198,7 +198,7 @@
                   <th class="text-right" data-i18n="colJobPrice">Job Price</th>
                   <th class="text-right" data-i18n="colPaid">Paid</th>
                   <th class="text-right" data-i18n="colBalance">Balance</th>
-                  <th class="text-right" data-i18n="colActions">Actions</th>
+                  <th class="text-right col-actions-cell" data-i18n="colActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="jobsTableBody"></tbody>
@@ -295,7 +295,7 @@
                   <th data-i18n="colRecipient">Given To</th>
                   <th data-i18n="colMethod">Method</th>
                   <th class="text-right" data-i18n="colAmount">Amount</th>
-                  <th class="text-right" data-i18n="colActions">Actions</th>
+                  <th class="text-right col-actions-cell" data-i18n="colActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="homeTableBody"></tbody>
@@ -334,7 +334,7 @@
                   <th data-i18n="colStatus">Status</th>
                   <th class="text-right" data-i18n="colTotal">Total</th>
                   <th class="text-right" data-i18n="colBalance">Balance</th>
-                  <th class="text-right" data-i18n="colActions">Actions</th>
+                  <th class="text-right col-actions-cell" data-i18n="colActions">Actions</th>
                 </tr>
               </thead>
               <tbody id="docsTableBody"></tbody>
@@ -444,6 +444,7 @@
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary" data-i18n="saveCloudBtn">Save &amp; Connect Cloud</button>
                 <button type="button" class="btn btn-success" onclick="copyHomeWebLink()" data-i18n="copyHomeLinkBtn">Copy Home / Mobile Link</button>
+                <button type="button" class="btn btn-accent" onclick="copyViewOnlyWebLink()" data-i18n="copyViewOnlyLinkBtn">Copy View-Only Link (Jobs &amp; Home)</button>
                 <button type="button" class="btn btn-danger-outline" onclick="disconnectCloud()" data-i18n="disconnectCloudBtn">Disconnect</button>
               </div>
             </form>

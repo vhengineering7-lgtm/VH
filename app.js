@@ -117,6 +117,7 @@ const I18N = {
     cloudWebUrlLabel: "Hosted Web App URL (GitHub Pages)",
     saveCloudBtn: "Save & Connect Cloud",
     copyHomeLinkBtn: "Copy Home / Mobile Link",
+    copyViewOnlyLinkBtn: "Copy View-Only Link (Jobs & Home)",
     disconnectCloudBtn: "Disconnect",
     docValidUntil: "Valid Until / Due Date",
     docItemsTitle: "Items / Work Breakdown",
@@ -293,6 +294,7 @@ const I18N = {
     cloudWebUrlLabel: "Web App ලින්ක් එක (GitHub Pages URL)",
     saveCloudBtn: "සුරකින්න සහ සම්බන්ධ කරන්න",
     copyHomeLinkBtn: "ගෙදර / Mobile Link එක Copy කරන්න",
+    copyViewOnlyLinkBtn: "බැලීමට පමණක් Link එක Copy කරන්න (View Only)",
     disconnectCloudBtn: "විසන්ධි කරන්න",
     docValidUntil: "වලංගු / ගෙවිය යුතු දිනය",
     docItemsTitle: "වැඩ සහ අයිතම විස්තර",
@@ -444,16 +446,33 @@ function loadState() {
 function loadCloudConfig() {
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-    if (!raw) return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "" };
+    if (!raw) return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
     const p = JSON.parse(raw);
     return {
       dbUrl: (p.dbUrl || "").replace(/\/+$/, ""),
       channel: (p.channel || "vh-engineering").replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
       auth: p.auth || "",
-      webUrl: (p.webUrl || "").trim()
+      webUrl: (p.webUrl || "").trim(),
+      viewOnly: Boolean(p.viewOnly)
     };
   } catch {
-    return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "" };
+    return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
+  }
+}
+
+function isViewOnly() {
+  return Boolean(cloudConfig && cloudConfig.viewOnly);
+}
+
+function applyViewOnlyMode() {
+  const vo = isViewOnly();
+  document.body.classList.toggle("view-only-mode", vo);
+  const syncNote = document.getElementById("syncStatusNote");
+  if (vo && syncNote) {
+    syncNote.textContent = "View-Only Live";
+  }
+  if (vo && activeTab !== "jobs" && activeTab !== "home") {
+    switchTab("jobs");
   }
 }
 
@@ -462,23 +481,36 @@ function saveCloudConfig(cfg) {
     dbUrl: (cfg.dbUrl || "").trim().replace(/\/+$/, ""),
     channel: (cfg.channel || "vh-engineering").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
     auth: (cfg.auth || "").trim(),
-    webUrl: (cfg.webUrl || "").trim()
+    webUrl: (cfg.webUrl || "").trim(),
+    viewOnly: Boolean(cfg.viewOnly)
   };
   localStorage.setItem(CLOUD_CONFIG_KEY, JSON.stringify(cloudConfig));
+  applyViewOnlyMode();
   updateLiveBadge();
 }
 
 function parseCloudHashFromUrl() {
   try {
     const hash = location.hash || "";
-    if (!hash.startsWith("#cloud=")) return;
-    const encoded = hash.slice(7);
+    let prefix = "";
+    let forceViewOnly = false;
+    if (hash.startsWith("#cloud=")) {
+      prefix = "#cloud=";
+    } else if (hash.startsWith("#view=")) {
+      prefix = "#view=";
+      forceViewOnly = true;
+    }
+    if (!prefix) return;
+    const encoded = hash.slice(prefix.length);
     const jsonStr = decodeURIComponent(escape(atob(encoded)));
     const parsed = JSON.parse(jsonStr);
     if (parsed && parsed.dbUrl) {
-      saveCloudConfig(parsed);
+      saveCloudConfig({
+        ...parsed,
+        viewOnly: forceViewOnly || Boolean(parsed.viewOnly)
+      });
       history.replaceState(null, "", location.pathname + location.search);
-      showToast("Cloud sync configured!");
+      showToast(forceViewOnly ? "View-only mode connected!" : "Cloud sync configured!");
     }
   } catch {}
 }
@@ -492,7 +524,10 @@ function getCloudEndpoint() {
 function updateLiveBadge() {
   const badge = document.getElementById("liveSyncBadge");
   if (!badge) return;
-  if (cloudConfig && cloudConfig.dbUrl) {
+  if (isViewOnly()) {
+    badge.className = "live-badge live-view";
+    badge.textContent = "● View Only";
+  } else if (cloudConfig && cloudConfig.dbUrl) {
     badge.className = "live-badge live-cloud";
     badge.textContent = "● Cloud Live";
   } else if (desktopMode) {
@@ -505,6 +540,7 @@ function updateLiveBadge() {
 }
 
 function saveState(skipCloud = false) {
+  if (isViewOnly()) return;
   lastLocalSaveTs = Date.now();
   state._updatedAt = lastLocalSaveTs;
   const json = JSON.stringify(state);
@@ -527,6 +563,7 @@ function saveState(skipCloud = false) {
 }
 
 async function pushToCloud(jsonOverride = null) {
+  if (isViewOnly()) return;
   const url = getCloudEndpoint();
   if (!url) return;
   try {
@@ -542,19 +579,22 @@ async function pushToCloud(jsonOverride = null) {
 function applyRemoteData(remoteObj) {
   if (!remoteObj || typeof remoteObj !== "object") return;
   const remoteTs = Number(remoteObj._updatedAt) || 0;
-  if (remoteTs && remoteTs <= lastLocalSaveTs && remoteTs === (state._updatedAt || 0)) return;
+  if (!isViewOnly() && remoteTs && remoteTs <= lastLocalSaveTs && remoteTs === (state._updatedAt || 0)) return;
   state = normalizeState(remoteObj);
   state._updatedAt = remoteTs || Date.now();
   const json = JSON.stringify(state);
-  localStorage.setItem(STORAGE_KEY, json);
-  if (desktopMode) {
-    fetch("/api/data", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: json
-    }).catch(() => {});
+  if (!isViewOnly()) {
+    localStorage.setItem(STORAGE_KEY, json);
+    if (desktopMode) {
+      fetch("/api/data", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: json
+      }).catch(() => {});
+    }
   }
   applyLanguage();
+  applyViewOnlyMode();
   renderAll();
 }
 
@@ -563,22 +603,27 @@ async function pullFromCloud(manual = false) {
   if (!url) return;
   try {
     const res = await fetch(url);
-    if (!res.ok) return;
+    if (!res.ok) {
+      if (manual) showToast(`Cloud error (HTTP ${res.status})`);
+      return;
+    }
     const data = await res.json();
     if (data && typeof data === "object" && !data.empty) {
       const localTs = Number(state._updatedAt) || 0;
       const remoteTs = Number(data._updatedAt) || 0;
-      if (remoteTs > localTs || (!localTs && (data.jobs || data.income || data.expenses || data.homeDeposits || data.docs))) {
+      if (isViewOnly() || remoteTs > localTs || (!localTs && (data.jobs || data.income || data.expenses || data.homeDeposits || data.docs))) {
         applyRemoteData(data);
         if (manual) showToast("Cloud synced!");
       } else if (localTs > remoteTs) {
         await pushToCloud();
         if (manual) showToast("Uploaded to Cloud!");
       }
-    } else if (state.jobs.length || state.income.length || state.expenses.length || state.homeDeposits.length || state.docs.length) {
+    } else if (!isViewOnly() && (state.jobs.length || state.income.length || state.expenses.length || state.homeDeposits.length || state.docs.length)) {
       await pushToCloud();
     }
-  } catch {}
+  } catch {
+    if (manual) showToast("Cloud connection failed!");
+  }
 }
 
 function connectCloudSse() {
@@ -595,7 +640,7 @@ function connectCloudSse() {
         const msg = JSON.parse(ev.data);
         if (msg && msg.data && typeof msg.data === "object") {
           const remoteTs = Number(msg.data._updatedAt) || 0;
-          if (remoteTs > (Number(state._updatedAt) || 0)) {
+          if (isViewOnly() || remoteTs > (Number(state._updatedAt) || 0)) {
             applyRemoteData(msg.data);
           }
         }
@@ -783,6 +828,9 @@ function applyLanguage() {
 }
 
 function switchTab(tabName) {
+  if (isViewOnly() && tabName !== "jobs" && tabName !== "home") {
+    tabName = "jobs";
+  }
   activeTab = tabName;
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -943,9 +991,10 @@ function renderJobsTable() {
 
   const tbody = document.getElementById("jobsTableBody");
   const tfoot = document.getElementById("jobsTableFoot");
+  const viewOnly = isViewOnly();
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 7 : 8}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
     tfoot.innerHTML = "";
     return;
   }
@@ -979,13 +1028,14 @@ function renderJobsTable() {
           <td class="text-right">${formatMoney(price)}</td>
           <td class="text-right text-positive">${formatMoney(paid)}</td>
           <td class="text-right ${balance > 0 ? "text-negative" : ""}">${formatMoney(balance)}</td>
-          <td class="text-right">
+          ${viewOnly ? "" : `
+          <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-success" onclick="openIncomeModalForJob('${j.id}')">+ ${escapeHtml(t("btnPay"))}</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="openJobModal('${j.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteJob('${j.id}')">${escapeHtml(t("btnDel"))}</button>
             </div>
-          </td>
+          </td>`}
         </tr>
       `;
     })
@@ -997,7 +1047,7 @@ function renderJobsTable() {
       <td class="text-right">${formatMoney(totalPrice)}</td>
       <td class="text-right text-positive">${formatMoney(totalPaid)}</td>
       <td class="text-right">${formatMoney(totalBalance)}</td>
-      <td></td>
+      ${viewOnly ? "" : `<td class="col-actions-cell"></td>`}
     </tr>
   `;
 }
@@ -1143,9 +1193,10 @@ function renderHomeTable() {
 
   const tbody = document.getElementById("homeTableBody");
   const tfoot = document.getElementById("homeTableFoot");
+  const viewOnly = isViewOnly();
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="6" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 5 : 6}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
     tfoot.innerHTML = "";
     return;
   }
@@ -1165,12 +1216,13 @@ function renderHomeTable() {
           <td>${escapeHtml(h.recipient || "-")}</td>
           <td>${escapeHtml(tEnum(h.method || "Cash"))}</td>
           <td class="text-right text-negative">${formatMoney(amt)}</td>
-          <td class="text-right">
+          ${viewOnly ? "" : `
+          <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-ghost" onclick="openHomeModal('${h.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteHome('${h.id}')">${escapeHtml(t("btnDel"))}</button>
             </div>
-          </td>
+          </td>`}
         </tr>
       `;
     })
@@ -1180,7 +1232,7 @@ function renderHomeTable() {
     <tr>
       <td colspan="4">${escapeHtml(t("totalLabel"))} (${rows.length})</td>
       <td class="text-right text-negative">${formatMoney(total)}</td>
-      <td></td>
+      ${viewOnly ? "" : `<td class="col-actions-cell"></td>`}
     </tr>
   `;
 }
@@ -1642,21 +1694,33 @@ function renderSettingsForm() {
   }
 }
 
-function buildHomeWebLink() {
+function buildHomeWebLink(viewOnly = false) {
   const baseUrl = (cloudConfig.webUrl || "").trim() || (location.protocol.startsWith("https") ? `${location.origin}${location.pathname}` : "");
   if (!baseUrl || !cloudConfig.dbUrl) return "";
   const cfgPayload = {
     dbUrl: cloudConfig.dbUrl,
     channel: cloudConfig.channel,
     auth: cloudConfig.auth,
-    webUrl: baseUrl
+    webUrl: baseUrl,
+    ...(viewOnly ? { viewOnly: true } : {})
   };
   const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(cfgPayload))));
-  return `${baseUrl}#cloud=${encoded}`;
+  return `${baseUrl}${viewOnly ? "#view=" : "#cloud="}${encoded}`;
 }
 
 function copyHomeWebLink() {
-  const link = buildHomeWebLink();
+  if (isViewOnly()) return;
+  const link = buildHomeWebLink(false);
+  if (!link) {
+    showToast("Enter Firebase URL & Hosted Web URL first!");
+    return;
+  }
+  copyText(link);
+}
+
+function copyViewOnlyWebLink() {
+  if (isViewOnly()) return;
+  const link = buildHomeWebLink(true);
   if (!link) {
     showToast("Enter Firebase URL & Hosted Web URL first!");
     return;
@@ -1665,7 +1729,8 @@ function copyHomeWebLink() {
 }
 
 function disconnectCloud() {
-  saveCloudConfig({ dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "" });
+  if (isViewOnly()) return;
+  saveCloudConfig({ dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false });
   if (cloudSseSource) {
     try { cloudSseSource.close(); } catch {}
     cloudSseSource = null;
@@ -1676,6 +1741,7 @@ function disconnectCloud() {
 
 // Mobile Connect Modal
 async function openMobileConnectModal() {
+  if (isViewOnly()) return;
   document.getElementById("mobileModal").hidden = false;
   await refreshNetworkInfo();
 }
@@ -1685,12 +1751,19 @@ async function refreshNetworkInfo() {
   const homeBox = document.getElementById("homeWebLinkBox");
 
   if (homeBox) {
-    const link = buildHomeWebLink();
+    const link = buildHomeWebLink(false);
+    const viewLink = buildHomeWebLink(true);
     if (link) {
       homeBox.innerHTML = `
+        <div style="font-size:12px; font-weight:700; margin-bottom:2px;">Full Access (Edit &amp; Add):</div>
         <div class="mobile-url-row">
           <span>${escapeHtml(link)}</span>
-          <button type="button" class="btn btn-sm btn-success" onclick="copyText('${escapeHtml(link)}')">Copy</button>
+          <button type="button" class="btn btn-sm btn-success" onclick="copyHomeWebLink()">Copy</button>
+        </div>
+        <div style="font-size:12px; font-weight:700; margin-top:8px; margin-bottom:2px;">View-Only (Jobs &amp; Home Deposit Only):</div>
+        <div class="mobile-url-row">
+          <span>${escapeHtml(viewLink)}</span>
+          <button type="button" class="btn btn-sm btn-accent" onclick="copyViewOnlyWebLink()">Copy</button>
         </div>
       `;
     } else {
@@ -1739,6 +1812,7 @@ function copyText(txt) {
 
 // Modals: Jobs
 function openJobModal(editId = null) {
+  if (isViewOnly()) return;
   const form = document.getElementById("jobForm");
   form.reset();
   if (editId) {
@@ -1761,6 +1835,7 @@ function openJobModal(editId = null) {
 }
 
 function deleteJob(id) {
+  if (isViewOnly()) return;
   if (!confirm("Delete this job?")) return;
   state.jobs = state.jobs.filter((j) => j.id !== id);
   state.income = state.income.map((i) => (i.jobId === id ? { ...i, jobId: "" } : i));
@@ -1784,6 +1859,7 @@ function populateJobSelect(selectedJobId = "") {
 }
 
 function openIncomeModal(editId = null) {
+  if (isViewOnly()) return;
   const form = document.getElementById("incomeForm");
   form.reset();
   populateLocalizedSelects();
@@ -1808,6 +1884,7 @@ function openIncomeModal(editId = null) {
 }
 
 function openIncomeModalForJob(jobId) {
+  if (isViewOnly()) return;
   const job = state.jobs.find((j) => j.id === jobId);
   if (!job) return;
   openIncomeModal();
@@ -1819,6 +1896,7 @@ function openIncomeModalForJob(jobId) {
 }
 
 function deleteIncome(id) {
+  if (isViewOnly()) return;
   if (!confirm("Delete this payment record?")) return;
   state.income = state.income.filter((i) => i.id !== id);
   saveState();
@@ -1827,6 +1905,7 @@ function deleteIncome(id) {
 
 // Modals: Expenses
 function openExpenseModal(editId = null) {
+  if (isViewOnly()) return;
   const form = document.getElementById("expenseForm");
   form.reset();
   populateLocalizedSelects();
@@ -1850,6 +1929,7 @@ function openExpenseModal(editId = null) {
 }
 
 function deleteExpense(id) {
+  if (isViewOnly()) return;
   if (!confirm("Delete this expense record?")) return;
   state.expenses = state.expenses.filter((e) => e.id !== id);
   saveState();
@@ -1858,6 +1938,7 @@ function deleteExpense(id) {
 
 // Modals: Home Deposit
 function openHomeModal(editId = null) {
+  if (isViewOnly()) return;
   const form = document.getElementById("homeForm");
   form.reset();
   populateLocalizedSelects();
@@ -1880,6 +1961,7 @@ function openHomeModal(editId = null) {
 }
 
 function deleteHome(id) {
+  if (isViewOnly()) return;
   if (!confirm("Delete this home deposit record?")) return;
   state.homeDeposits = state.homeDeposits.filter((h) => h.id !== id);
   saveState();
@@ -1925,6 +2007,7 @@ function updateDocTotalPreview() {
 }
 
 function openDocModal(editId = null, defaultType = "Quotation") {
+  if (isViewOnly()) return;
   const form = document.getElementById("docForm");
   form.reset();
   populateLocalizedSelects();
@@ -2003,6 +2086,7 @@ function createJobFromDoc(docId) {
 }
 
 function deleteDoc(id) {
+  if (isViewOnly()) return;
   if (!confirm("Delete this document?")) return;
   state.docs = state.docs.filter((d) => d.id !== id);
   if (activePreviewDocId === id) closeDocPreview();
@@ -2136,6 +2220,7 @@ function exportBackupJson() {
 }
 
 function loadSampleData() {
+  if (isViewOnly()) return;
   if ((state.jobs.length || state.income.length || state.expenses.length || state.homeDeposits.length) &&
       !confirm("Add sample data to your current records?")) {
     return;
@@ -2185,6 +2270,7 @@ function loadSampleData() {
 }
 
 function clearAllData() {
+  if (isViewOnly()) return;
   if (!confirm("Delete ALL records?")) return;
   const keepSettings = { ...state.settings };
   state = getDefaultData();
@@ -2431,6 +2517,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   parseCloudHashFromUrl();
   applyLanguage();
+  applyViewOnlyMode();
   renderAll();
   updateLiveBadge();
   syncFromServer(true).then(() => {

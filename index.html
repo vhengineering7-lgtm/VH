@@ -15,7 +15,7 @@
     <!-- Sidebar Navigation -->
     <aside class="sidebar no-print" aria-label="Primary Navigation">
       <div class="brand">
-        <div class="brand-logo" aria-hidden="true">VH</div>
+        <div class="brand-logo" aria-hidden="true"><img src="icon-192.png" alt="Logo" /></div>
         <div class="brand-text">
           <h1 id="sidebarCompanyName">VH Engineering</h1>
           <span id="sidebarTagline" data-i18n="brandTagline">Workshop &amp; Accounts</span>
@@ -99,7 +99,8 @@
           <button type="button" class="btn btn-accent" onclick="openJobModal()">+ <span data-i18n="addJobBtn">Add New Job</span></button>
           <button type="button" class="btn btn-success" onclick="openIncomeModal()">+ <span data-i18n="addIncomeBtn">Record Money Received</span></button>
           <button type="button" class="btn btn-danger" onclick="openExpenseModal()">+ <span data-i18n="addExpenseBtn">Add Expense</span></button>
-          <button type="button" class="btn btn-home" onclick="openHomeModal()">+ <span data-i18n="addHomeBtn">Add Home Deposit</span></button>
+          <button type="button" class="btn btn-home" onclick="openHomeModal(null, 'deposit')">+ <span data-i18n="addHomeBtn">Add Home Deposit</span></button>
+          <button type="button" class="btn btn-danger" onclick="openHomeModal(null, 'cashout')">- <span data-i18n="addHomeCashOutBtn">Home Cash Out</span></button>
           <button type="button" class="btn btn-primary" onclick="openDocModal(null, 'Quotation')">+ <span data-i18n="addQuotationBtn">New Quotation / Invoice</span></button>
         </div>
 
@@ -278,12 +279,20 @@
         <div class="panel-toolbar">
           <div class="search-group">
             <input type="text" id="homeSearch" class="search-input" data-i18n-placeholder="searchHome" placeholder="Search..." />
+            <select id="homeTypeFilter" class="select-input">
+              <option value="all" data-i18n="homeTypeAll">All</option>
+              <option value="deposit" data-i18n="homeTypeDeposit">Home Deposit</option>
+              <option value="cashout" data-i18n="homeTypeCashOut">Cash Out</option>
+            </select>
           </div>
           <div class="toolbar-actions">
             <button type="button" class="btn btn-ghost" onclick="exportCsv('home')" data-i18n="exportCsv">Export CSV</button>
-            <button type="button" class="btn btn-home" onclick="openHomeModal()">+ <span data-i18n="addHomeBtn">Add Home Deposit</span></button>
+            <button type="button" class="btn btn-home" onclick="openHomeModal(null, 'deposit')">+ <span data-i18n="addHomeBtn">Add Home Deposit</span></button>
+            <button type="button" class="btn btn-danger" onclick="openHomeModal(null, 'cashout')">- <span data-i18n="addHomeCashOutBtn">Home Cash Out</span></button>
           </div>
         </div>
+
+        <div id="homeSummaryBar" class="home-summary-bar"></div>
 
         <div class="card">
           <div class="table-wrap">
@@ -291,6 +300,7 @@
               <thead>
                 <tr>
                   <th data-i18n="colDate">Date</th>
+                  <th data-i18n="colType">Type</th>
                   <th data-i18n="colDescription">Description</th>
                   <th data-i18n="colRecipient">Given To</th>
                   <th data-i18n="colMethod">Method</th>
@@ -657,16 +667,23 @@
     </div>
   </div>
 
-  <!-- MODAL: ADD / EDIT HOME DEPOSIT -->
+  <!-- MODAL: ADD / EDIT HOME DEPOSIT OR CASH OUT -->
   <div id="homeModal" class="modal-backdrop no-print" hidden>
     <div class="modal-card">
       <div class="modal-header">
-        <h3 data-i18n="addHomeBtn">Add Home Deposit</h3>
+        <h3 id="homeModalTitle" data-i18n="addHomeBtn">Add Home Deposit</h3>
         <button type="button" class="icon-close" onclick="closeModal('homeModal')">&times;</button>
       </div>
       <form id="homeForm" class="form-stack">
         <input type="hidden" id="homeId" />
-        <div class="form-row">
+        <div class="form-row-3">
+          <label>
+            <span data-i18n="colType">Type</span>
+            <select id="homeEntryType">
+              <option value="deposit" data-i18n="homeTypeDeposit">Home Deposit</option>
+              <option value="cashout" data-i18n="homeTypeCashOut">Cash Out</option>
+            </select>
+          </label>
           <label>
             <span data-i18n="colDate">Date</span>
             <input type="date" id="homeDate" required />

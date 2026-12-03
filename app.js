@@ -35,6 +35,13 @@ const I18N = {
     addIncomeBtn: "Record Money Received",
     addExpenseBtn: "Add Expense",
     addHomeBtn: "Add Home Deposit",
+    addHomeCashOutBtn: "Home Cash Out",
+    homeTypeAll: "All",
+    homeTypeDeposit: "Home Deposit",
+    homeTypeCashOut: "Cash Out",
+    homeSummaryDeposit: "Home Deposit",
+    homeSummaryCashOut: "Cash Out",
+    homeSummaryBalance: "Home Balance",
     addQuotationBtn: "New Quotation / Invoice",
     newQuotationBtn: "New Quotation",
     newInvoiceBtn: "New Invoice",
@@ -179,7 +186,8 @@ const I18N = {
       "Job": "Job",
       "Received": "Received",
       "Expense": "Expense",
-      "Home Deposit": "Home Deposit"
+      "Home Deposit": "Home Deposit",
+      "Home Cash Out": "Home Cash Out"
     },
     btnPay: "Pay",
     btnEdit: "Edit",
@@ -212,6 +220,13 @@ const I18N = {
     addIncomeBtn: "ලැබුණු මුදල් දමන්න",
     addExpenseBtn: "වියදමක් දමන්න",
     addHomeBtn: "ගෙදරට දුන්න මුදල දමන්න",
+    addHomeCashOutBtn: "Home Cash Out (මුදල් ගැනීම)",
+    homeTypeAll: "සියල්ල",
+    homeTypeDeposit: "Home Deposit (තැන්පතු)",
+    homeTypeCashOut: "Cash Out (ගත් මුදල්)",
+    homeSummaryDeposit: "මුළු Deposit",
+    homeSummaryCashOut: "මුළු Cash Out",
+    homeSummaryBalance: "Home ශේෂය",
     addQuotationBtn: "නව Quotation / Invoice",
     newQuotationBtn: "නව Quotation",
     newInvoiceBtn: "නව Invoice",
@@ -355,7 +370,8 @@ const I18N = {
       "Job": "වැඩක්",
       "Received": "ලැබුණු මුදලක්",
       "Expense": "වියදමක්",
-      "Home Deposit": "ගෙදරට දුන්න මුදලක්"
+      "Home Deposit": "ගෙදරට දුන්න මුදලක්",
+      "Home Cash Out": "Home Cash Out"
     },
     btnPay: "ගෙවීම්",
     btnEdit: "වෙනස්",
@@ -845,6 +861,21 @@ function switchTab(tabName) {
   renderAll();
 }
 
+function getHomeTotals(list) {
+  let depositTotal = 0;
+  let cashOutTotal = 0;
+  (list || []).forEach((h) => {
+    const amt = Number(h.amount) || 0;
+    if (h.entryType === "cashout") cashOutTotal += amt;
+    else depositTotal += amt;
+  });
+  return {
+    depositTotal,
+    cashOutTotal,
+    balance: depositTotal - cashOutTotal
+  };
+}
+
 function getJobPaidTotal(jobId) {
   return state.income
     .filter((inc) => inc.jobId === jobId)
@@ -878,7 +909,8 @@ function renderDashboard() {
   const jobsTotal = jobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
   const incomeTotal = income.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const expenseTotal = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-  const homeTotal = homeDeposits.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+  const homeTotals = getHomeTotals(homeDeposits);
+  const homeTotal = homeTotals.depositTotal;
 
   const businessProfit = incomeTotal - expenseTotal;
   const remainingCash = businessProfit - homeTotal;
@@ -892,8 +924,10 @@ function renderDashboard() {
   document.getElementById("kpiExpenseValue").textContent = formatMoney(expenseTotal);
   document.getElementById("kpiExpenseCount").textContent = `${expenses.length} ${t("repExpensesCount")}`;
 
-  document.getElementById("kpiHomeValue").textContent = formatMoney(homeTotal);
-  document.getElementById("kpiHomeCount").textContent = `${homeDeposits.length} ${t("repDepositsCount")}`;
+  document.getElementById("kpiHomeValue").textContent = formatMoney(homeTotals.balance);
+  document.getElementById("kpiHomeCount").textContent = homeTotals.cashOutTotal > 0
+    ? `${homeDeposits.length} · Out: ${formatMoney(homeTotals.cashOutTotal)}`
+    : `${homeDeposits.length} ${t("repDepositsCount")}`;
 
   const netEl = document.getElementById("kpiNetValue");
   netEl.textContent = formatMoney(remainingCash);
@@ -947,7 +981,15 @@ function renderDashboard() {
     ...jobs.map((j) => ({ date: j.date, type: tEnum("Job"), badge: "badge-job", desc: j.title, party: j.customer || "-", amount: Number(j.price) || 0, cls: "" })),
     ...income.map((i) => ({ date: i.date, type: tEnum("Received"), badge: "badge-income", desc: i.description, party: i.customer || "-", amount: Number(i.amount) || 0, cls: "text-positive" })),
     ...expenses.map((e) => ({ date: e.date, type: tEnum("Expense"), badge: "badge-expense", desc: e.description, party: tEnum(e.category || "Other"), amount: Number(e.amount) || 0, cls: "text-negative" })),
-    ...homeDeposits.map((h) => ({ date: h.date, type: tEnum("Home Deposit"), badge: "badge-home", desc: h.description, party: h.recipient || "-", amount: Number(h.amount) || 0, cls: "text-negative" }))
+    ...homeDeposits.map((h) => ({
+      date: h.date,
+      type: tEnum(h.entryType === "cashout" ? "Home Cash Out" : "Home Deposit"),
+      badge: h.entryType === "cashout" ? "badge-expense" : "badge-home",
+      desc: h.description,
+      party: h.recipient || "-",
+      amount: Number(h.amount) || 0,
+      cls: "text-negative"
+    }))
   ]
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, 12);
@@ -960,11 +1002,11 @@ function renderDashboard() {
       .map(
         (r) => `
         <tr>
-          <td>${escapeHtml(r.date)}</td>
-          <td><span class="badge ${r.badge}">${escapeHtml(r.type)}</span></td>
-          <td>${escapeHtml(r.desc)}</td>
-          <td>${escapeHtml(r.party)}</td>
-          <td class="text-right ${r.cls}">${formatMoney(r.amount)}</td>
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(r.date)}</td>
+          <td data-label="${escapeHtml(t("colType"))}"><span class="badge ${r.badge}">${escapeHtml(r.type)}</span></td>
+          <td data-label="${escapeHtml(t("colDescription"))}">${escapeHtml(r.desc)}</td>
+          <td data-label="${escapeHtml(t("colParty"))}">${escapeHtml(r.party)}</td>
+          <td data-label="${escapeHtml(t("colAmount"))}" class="text-right ${r.cls}">${formatMoney(r.amount)}</td>
         </tr>
       `
       )
@@ -1015,19 +1057,23 @@ function renderJobsTable() {
 
       return `
         <tr>
-          <td>${escapeHtml(j.date)}</td>
-          <td>
-            <strong>${escapeHtml(j.title)}</strong>
-            ${j.notes ? `<div class="text-muted">${escapeHtml(j.notes)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(j.date)}</td>
+          <td data-label="${escapeHtml(t("colJobWork"))}">
+            <div>
+              <strong>${escapeHtml(j.title)}</strong>
+              ${j.notes ? `<div class="text-muted">${escapeHtml(j.notes)}</div>` : ""}
+            </div>
           </td>
-          <td>
-            ${escapeHtml(j.customer || "-")}
-            ${j.phone ? `<div class="text-muted">${escapeHtml(j.phone)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colCustomer"))}">
+            <div>
+              <div>${escapeHtml(j.customer || "-")}</div>
+              ${j.phone ? `<div class="text-muted">${escapeHtml(j.phone)}</div>` : ""}
+            </div>
           </td>
-          <td><span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span></td>
-          <td class="text-right">${formatMoney(price)}</td>
-          <td class="text-right text-positive">${formatMoney(paid)}</td>
-          <td class="text-right ${balance > 0 ? "text-negative" : ""}">${formatMoney(balance)}</td>
+          <td data-label="${escapeHtml(t("colStatus"))}"><span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span></td>
+          <td data-label="${escapeHtml(t("colJobPrice"))}" class="text-right">${formatMoney(price)}</td>
+          <td data-label="${escapeHtml(t("colPaid"))}" class="text-right text-positive">${formatMoney(paid)}</td>
+          <td data-label="${escapeHtml(t("colBalance"))}" class="text-right ${balance > 0 ? "text-negative" : ""}">${formatMoney(balance)}</td>
           ${viewOnly ? "" : `
           <td class="text-right col-actions-cell">
             <div class="row-actions">
@@ -1086,16 +1132,18 @@ function renderIncomeTable() {
       const linkedJob = i.jobId ? jobMap.get(i.jobId) : null;
       return `
         <tr>
-          <td>${escapeHtml(i.date)}</td>
-          <td>
-            <strong>${escapeHtml(i.description)}</strong>
-            ${linkedJob ? `<div class="text-muted">${escapeHtml(linkedJob.title)}</div>` : ""}
-            ${i.notes ? `<div class="text-muted">${escapeHtml(i.notes)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(i.date)}</td>
+          <td data-label="${escapeHtml(t("colDescription"))}">
+            <div>
+              <strong>${escapeHtml(i.description)}</strong>
+              ${linkedJob ? `<div class="text-muted">${escapeHtml(linkedJob.title)}</div>` : ""}
+              ${i.notes ? `<div class="text-muted">${escapeHtml(i.notes)}</div>` : ""}
+            </div>
           </td>
-          <td>${escapeHtml(i.customer || "-")}</td>
-          <td>${escapeHtml(tEnum(i.method || "Cash"))}</td>
-          <td class="text-right text-positive">${formatMoney(amt)}</td>
-          <td class="text-right">
+          <td data-label="${escapeHtml(t("colCustomer"))}">${escapeHtml(i.customer || "-")}</td>
+          <td data-label="${escapeHtml(t("colMethod"))}">${escapeHtml(tEnum(i.method || "Cash"))}</td>
+          <td data-label="${escapeHtml(t("colAmount"))}" class="text-right text-positive">${formatMoney(amt)}</td>
+          <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-ghost" onclick="openIncomeModal('${i.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteIncome('${i.id}')">${escapeHtml(t("btnDel"))}</button>
@@ -1148,15 +1196,17 @@ function renderExpensesTable() {
       total += amt;
       return `
         <tr>
-          <td>${escapeHtml(e.date)}</td>
-          <td>
-            <strong>${escapeHtml(e.description)}</strong>
-            ${e.notes ? `<div class="text-muted">${escapeHtml(e.notes)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(e.date)}</td>
+          <td data-label="${escapeHtml(t("colDescription"))}">
+            <div>
+              <strong>${escapeHtml(e.description)}</strong>
+              ${e.notes ? `<div class="text-muted">${escapeHtml(e.notes)}</div>` : ""}
+            </div>
           </td>
-          <td>${escapeHtml(tEnum(e.category || "Other"))}</td>
-          <td>${escapeHtml(tEnum(e.method || "Cash"))}</td>
-          <td class="text-right text-negative">${formatMoney(amt)}</td>
-          <td class="text-right">
+          <td data-label="${escapeHtml(t("colCategory"))}">${escapeHtml(tEnum(e.category || "Other"))}</td>
+          <td data-label="${escapeHtml(t("colMethod"))}">${escapeHtml(tEnum(e.method || "Cash"))}</td>
+          <td data-label="${escapeHtml(t("colAmount"))}" class="text-right text-negative">${formatMoney(amt)}</td>
+          <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-ghost" onclick="openExpenseModal('${e.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteExpense('${e.id}')">${escapeHtml(t("btnDel"))}</button>
@@ -1178,9 +1228,35 @@ function renderExpensesTable() {
 
 function renderHomeTable() {
   const q = (document.getElementById("homeSearch").value || "").trim().toLowerCase();
+  const typeEl = document.getElementById("homeTypeFilter");
+  const typeFilter = typeEl ? typeEl.value : "all";
 
-  const rows = state.homeDeposits
-    .filter((h) => matchesMonth(h.date))
+  const monthRows = state.homeDeposits.filter((h) => matchesMonth(h.date));
+  const summary = getHomeTotals(monthRows);
+  const summaryBar = document.getElementById("homeSummaryBar");
+  if (summaryBar) {
+    summaryBar.innerHTML = `
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("homeSummaryDeposit"))}</span>
+        <strong class="text-positive">${formatMoney(summary.depositTotal)}</strong>
+      </div>
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("homeSummaryCashOut"))}</span>
+        <strong class="text-negative">${formatMoney(summary.cashOutTotal)}</strong>
+      </div>
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("homeSummaryBalance"))}</span>
+        <strong style="color:var(--home)">${formatMoney(summary.balance)}</strong>
+      </div>
+    `;
+  }
+
+  const rows = monthRows
+    .filter((h) => {
+      if (typeFilter === "all") return true;
+      const isOut = h.entryType === "cashout";
+      return typeFilter === "cashout" ? isOut : !isOut;
+    })
     .filter((h) => {
       if (!q) return true;
       return (
@@ -1196,26 +1272,36 @@ function renderHomeTable() {
   const viewOnly = isViewOnly();
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 5 : 6}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 6 : 7}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
     tfoot.innerHTML = "";
     return;
   }
 
-  let total = 0;
+  let depositSum = 0;
+  let cashOutSum = 0;
   tbody.innerHTML = rows
     .map((h) => {
       const amt = Number(h.amount) || 0;
-      total += amt;
+      const isOut = h.entryType === "cashout";
+      if (isOut) cashOutSum += amt;
+      else depositSum += amt;
+      const typeLabel = isOut ? t("homeTypeCashOut") : t("homeTypeDeposit");
+      const badgeCls = isOut ? "badge-expense" : "badge-home";
+      const amtCls = isOut ? "text-negative" : "text-positive";
+      const sign = isOut ? "-" : "+";
       return `
         <tr>
-          <td>${escapeHtml(h.date)}</td>
-          <td>
-            <strong>${escapeHtml(h.description)}</strong>
-            ${h.notes ? `<div class="text-muted">${escapeHtml(h.notes)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(h.date)}</td>
+          <td data-label="${escapeHtml(t("colType"))}"><span class="badge ${badgeCls}">${escapeHtml(typeLabel)}</span></td>
+          <td data-label="${escapeHtml(t("colDescription"))}">
+            <div>
+              <strong>${escapeHtml(h.description)}</strong>
+              ${h.notes ? `<div class="text-muted">${escapeHtml(h.notes)}</div>` : ""}
+            </div>
           </td>
-          <td>${escapeHtml(h.recipient || "-")}</td>
-          <td>${escapeHtml(tEnum(h.method || "Cash"))}</td>
-          <td class="text-right text-negative">${formatMoney(amt)}</td>
+          <td data-label="${escapeHtml(t("colRecipient"))}">${escapeHtml(h.recipient || "-")}</td>
+          <td data-label="${escapeHtml(t("colMethod"))}">${escapeHtml(tEnum(h.method || "Cash"))}</td>
+          <td data-label="${escapeHtml(t("colAmount"))}" class="text-right ${amtCls}">${sign} ${formatMoney(amt)}</td>
           ${viewOnly ? "" : `
           <td class="text-right col-actions-cell">
             <div class="row-actions">
@@ -1228,10 +1314,11 @@ function renderHomeTable() {
     })
     .join("");
 
+  const net = depositSum - cashOutSum;
   tfoot.innerHTML = `
     <tr>
-      <td colspan="4">${escapeHtml(t("totalLabel"))} (${rows.length})</td>
-      <td class="text-right text-negative">${formatMoney(total)}</td>
+      <td colspan="5">${escapeHtml(t("homeSummaryBalance"))} (${rows.length})</td>
+      <td class="text-right">${formatMoney(net)}</td>
       ${viewOnly ? "" : `<td class="col-actions-cell"></td>`}
     </tr>
   `;
@@ -1275,17 +1362,19 @@ function renderDocsTable() {
       const typeBadge = d.type === "Invoice" ? "badge-invoice" : "badge-quotation";
       return `
         <tr>
-          <td><strong>${escapeHtml(d.number)}</strong></td>
-          <td><span class="badge ${typeBadge}">${escapeHtml(tEnum(d.type))}</span></td>
-          <td>${escapeHtml(d.date)}</td>
-          <td>
-            ${escapeHtml(d.customer)}
-            ${d.phone ? `<div class="text-muted">${escapeHtml(d.phone)}</div>` : ""}
+          <td data-label="${escapeHtml(t("colDocNo"))}"><strong>${escapeHtml(d.number)}</strong></td>
+          <td data-label="${escapeHtml(t("colType"))}"><span class="badge ${typeBadge}">${escapeHtml(tEnum(d.type))}</span></td>
+          <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(d.date)}</td>
+          <td data-label="${escapeHtml(t("colCustomer"))}">
+            <div>
+              <div>${escapeHtml(d.customer)}</div>
+              ${d.phone ? `<div class="text-muted">${escapeHtml(d.phone)}</div>` : ""}
+            </div>
           </td>
-          <td><span class="badge badge-progress">${escapeHtml(tEnum(d.status || "Draft"))}</span></td>
-          <td class="text-right"><strong>${formatMoney(totals.grandTotal)}</strong></td>
-          <td class="text-right ${totals.balance > 0 ? "text-negative" : "text-positive"}">${formatMoney(totals.balance)}</td>
-          <td class="text-right">
+          <td data-label="${escapeHtml(t("colStatus"))}"><span class="badge badge-progress">${escapeHtml(tEnum(d.status || "Draft"))}</span></td>
+          <td data-label="${escapeHtml(t("colTotal"))}" class="text-right"><strong>${formatMoney(totals.grandTotal)}</strong></td>
+          <td data-label="${escapeHtml(t("colBalance"))}" class="text-right ${totals.balance > 0 ? "text-negative" : "text-positive"}">${formatMoney(totals.balance)}</td>
+          <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-primary" onclick="renderDocPreview('${d.id}')">${escapeHtml(t("btnView"))}</button>
               ${d.type === "Quotation" ? `<button type="button" class="btn btn-sm btn-success" onclick="convertQuotationToInvoice('${d.id}')">${escapeHtml(t("btnToInvoice"))}</button>` : ""}
@@ -1455,7 +1544,8 @@ function renderReport() {
 
   const incomeTotal = income.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const expenseTotal = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
-  const homeTotal = homeDeposits.reduce((s, h) => s + (Number(h.amount) || 0), 0);
+  const homeTotals = getHomeTotals(homeDeposits);
+  const homeTotal = homeTotals.depositTotal;
   const remainingCash = incomeTotal - expenseTotal - homeTotal;
 
   const jobMap = new Map(state.jobs.map((j) => [j.id, j]));
@@ -1524,16 +1614,20 @@ function renderReport() {
     homeDeposits.length === 0
       ? `<tr><td colspan="6" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`
       : homeDeposits
-          .map((h, idx) => `
+          .map((h, idx) => {
+            const isOut = h.entryType === "cashout";
+            const label = isOut ? t("homeTypeCashOut") : t("homeTypeDeposit");
+            return `
             <tr>
               <td>${idx + 1}</td>
               <td>${escapeHtml(h.date)}</td>
-              <td>${escapeHtml(h.description)}</td>
+              <td>${escapeHtml(h.description)} <span style="opacity:0.7">(${escapeHtml(label)})</span></td>
               <td>${escapeHtml(h.recipient || "-")}</td>
               <td>${escapeHtml(tEnum(h.method || "Cash"))}</td>
-              <td class="text-right">${formatMoney(h.amount)}</td>
+              <td class="text-right">${isOut ? "-" : "+"}${formatMoney(h.amount)}</td>
             </tr>
-          `)
+          `;
+          })
           .join("");
 
   document.getElementById("printableReport").innerHTML = `
@@ -1663,8 +1757,8 @@ function renderReport() {
         <tbody>${homeRowsHtml}</tbody>
         <tfoot>
           <tr>
-            <td colspan="5">${escapeHtml(t("totalLabel"))}</td>
-            <td class="text-right">${formatMoney(homeTotal)}</td>
+            <td colspan="5">${escapeHtml(t("homeSummaryBalance"))} (${escapeHtml(t("homeSummaryDeposit"))}: ${formatMoney(homeTotals.depositTotal)} | ${escapeHtml(t("homeSummaryCashOut"))}: ${formatMoney(homeTotals.cashOutTotal)})</td>
+            <td class="text-right">${formatMoney(homeTotals.balance)}</td>
           </tr>
         </tfoot>
       </table>
@@ -1936,16 +2030,21 @@ function deleteExpense(id) {
   renderAll();
 }
 
-// Modals: Home Deposit
-function openHomeModal(editId = null) {
+// Modals: Home Deposit / Cash Out
+function openHomeModal(editId = null, defaultType = "deposit") {
   if (isViewOnly()) return;
   const form = document.getElementById("homeForm");
   form.reset();
   populateLocalizedSelects();
+  const typeEl = document.getElementById("homeEntryType");
+  const titleEl = document.getElementById("homeModalTitle");
   if (editId) {
     const item = state.homeDeposits.find((h) => h.id === editId);
     if (!item) return;
+    const entryType = item.entryType === "cashout" ? "cashout" : "deposit";
     document.getElementById("homeId").value = item.id;
+    if (typeEl) typeEl.value = entryType;
+    if (titleEl) titleEl.textContent = entryType === "cashout" ? t("addHomeCashOutBtn") : t("addHomeBtn");
     document.getElementById("homeDate").value = item.date;
     document.getElementById("homeMethod").value = item.method || "Cash";
     document.getElementById("homeDesc").value = item.description || "";
@@ -1953,7 +2052,10 @@ function openHomeModal(editId = null) {
     document.getElementById("homeAmount").value = item.amount;
     document.getElementById("homeNotes").value = item.notes || "";
   } else {
+    const entryType = defaultType === "cashout" ? "cashout" : "deposit";
     document.getElementById("homeId").value = "";
+    if (typeEl) typeEl.value = entryType;
+    if (titleEl) titleEl.textContent = entryType === "cashout" ? t("addHomeCashOutBtn") : t("addHomeBtn");
     document.getElementById("homeDate").value = getTodayStr();
     document.getElementById("homeMethod").value = "Cash";
   }
@@ -2190,9 +2292,15 @@ function exportCsv(kind) {
       e.date, e.description, e.category || "Other", e.method || "Cash", (Number(e.amount) || 0).toFixed(2), e.notes || ""
     ]);
   } else if (kind === "home") {
-    headers = ["Date", "Description", "Given To", "Method", "Amount", "Notes"];
+    headers = ["Date", "Type", "Description", "Given To", "Method", "Amount", "Notes"];
     rows = state.homeDeposits.filter((h) => matchesMonth(h.date)).map((h) => [
-      h.date, h.description, h.recipient || "", h.method || "Cash", (Number(h.amount) || 0).toFixed(2), h.notes || ""
+      h.date,
+      h.entryType === "cashout" ? "Cash Out" : "Home Deposit",
+      h.description,
+      h.recipient || "",
+      h.method || "Cash",
+      (Number(h.amount) || 0).toFixed(2),
+      h.notes || ""
     ]);
   }
 
@@ -2321,6 +2429,8 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("expenseSearch").addEventListener("input", renderExpensesTable);
   document.getElementById("expenseCatFilter").addEventListener("change", renderExpensesTable);
   document.getElementById("homeSearch").addEventListener("input", renderHomeTable);
+  const homeTypeFilterEl = document.getElementById("homeTypeFilter");
+  if (homeTypeFilterEl) homeTypeFilterEl.addEventListener("change", renderHomeTable);
   document.getElementById("docSearch").addEventListener("input", renderDocsTable);
   document.getElementById("docTypeFilter").addEventListener("change", renderDocsTable);
 
@@ -2401,8 +2511,10 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("homeForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const id = document.getElementById("homeId").value;
+    const typeEl = document.getElementById("homeEntryType");
     const payload = {
       id: id || uid("home"),
+      entryType: typeEl && typeEl.value === "cashout" ? "cashout" : "deposit",
       date: document.getElementById("homeDate").value,
       method: document.getElementById("homeMethod").value,
       description: document.getElementById("homeDesc").value.trim(),

@@ -209,7 +209,11 @@ const I18N = {
     mbCashOut: "Cash Out",
     mbSeeAll: "See all",
     mbLeftToCollect: "Left to collect",
-    mbActive: "active"
+    mbActive: "active",
+    todayJobsTitle: "Today's Jobs",
+    todayOnlyBtn: "Today Only",
+    noTodayJobs: "No jobs added for today yet.",
+    btnAddShort: "Add"
   },
   si: {
     brandTagline: "වැඩපොළ සහ ගිණුම් පද්ධතිය",
@@ -405,7 +409,11 @@ const I18N = {
     mbCashOut: "Cash Out (පිටවීම්)",
     mbSeeAll: "සියල්ල",
     mbLeftToCollect: "අයවීමට ඇති මුදල",
-    mbActive: "ක්‍රියාකාරී"
+    mbActive: "ක්‍රියාකාරී",
+    todayJobsTitle: "අද වැඩ (Today's Jobs)",
+    todayOnlyBtn: "අද වැඩ පමණක්",
+    noTodayJobs: "අද දිනයට තවම වැඩ ඇතුළත් කර නැත.",
+    btnAddShort: "එක් කරන්න"
   }
 };
 
@@ -440,6 +448,7 @@ let activePreviewDocId = null;
 let lanSseSource = null;
 let cloudSseSource = null;
 let lastLocalSaveTs = 0;
+let jobTodayOnly = false;
 
 function t(key) {
   const lang = state.settings.lang === "si" ? "si" : "en";
@@ -903,6 +912,69 @@ function getHomeTotals(list) {
   };
 }
 
+function toggleTodayJobsFilter() {
+  jobTodayOnly = !jobTodayOnly;
+  const btn = document.getElementById("jobTodayOnlyBtn");
+  if (btn) btn.classList.toggle("active-filter", jobTodayOnly);
+  renderJobsTable();
+}
+
+function renderTodayJobs() {
+  const listEl = document.getElementById("todayJobsList");
+  const dateEl = document.getElementById("todayJobsDateBadge");
+  const countEl = document.getElementById("todayJobsCountBadge");
+  if (!listEl) return;
+
+  const today = getTodayStr();
+  if (dateEl) dateEl.textContent = today;
+
+  const todayJobs = state.jobs.filter((j) => j.date === today);
+  if (countEl) countEl.textContent = `${todayJobs.length} ${t("repJobsCount")}`;
+
+  if (todayJobs.length === 0) {
+    listEl.innerHTML = `<div class="today-empty">${escapeHtml(t("noTodayJobs"))}</div>`;
+    return;
+  }
+
+  const viewOnly = isViewOnly();
+  listEl.innerHTML = todayJobs
+    .map((j) => {
+      const price = Number(j.price) || 0;
+      const paid = getJobPaidTotal(j.id);
+      const balance = Math.max(0, price - paid);
+      const statusBadge =
+        j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
+
+      return `
+        <div class="today-job-row">
+          <div class="today-job-main">
+            <div class="today-job-title-line">
+              <strong>${escapeHtml(j.title)}</strong>
+              <span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span>
+            </div>
+            <div class="today-job-meta">
+              <span>${escapeHtml(j.customer || "-")}</span>
+              ${j.phone ? `<span>· ${escapeHtml(j.phone)}</span>` : ""}
+              ${j.notes ? `<span>· ${escapeHtml(j.notes)}</span>` : ""}
+            </div>
+          </div>
+          <div class="today-job-right">
+            <div class="today-job-price">${formatMoney(price)}</div>
+            <div class="today-job-bal ${balance > 0 ? "text-negative" : "text-positive"}">
+              ${escapeHtml(t("colBalance"))}: ${formatMoney(balance)}
+            </div>
+            ${viewOnly ? "" : `
+            <div class="today-job-actions">
+              <button type="button" class="btn btn-sm btn-success" onclick="openIncomeModalForJob('${j.id}')">+ ${escapeHtml(t("btnPay"))}</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="openJobModal('${j.id}')">${escapeHtml(t("btnEdit"))}</button>
+            </div>`}
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+}
+
 function getJobPaidTotal(jobId) {
   return state.income
     .filter((inc) => inc.jobId === jobId)
@@ -963,6 +1035,7 @@ function renderDashboard() {
   netEl.textContent = formatMoney(remainingCash);
   netEl.style.color = remainingCash >= 0 ? "var(--success)" : "var(--danger)";
   document.getElementById("kpiNetProfitSub").textContent = `${t("repBusinessProfit")}: ${formatMoney(businessProfit)}`;
+  renderTodayJobs();
 
   const mbDashEl = document.getElementById("mobileDashboardCards");
   if (mbDashEl) {
@@ -1131,7 +1204,7 @@ function renderJobsTable() {
   const statusFilter = document.getElementById("jobStatusFilter").value;
 
   const rows = state.jobs
-    .filter((j) => matchesMonth(j.date))
+    .filter((j) => (jobTodayOnly ? j.date === getTodayStr() : matchesMonth(j.date)))
     .filter((j) => (statusFilter === "all" ? true : j.status === statusFilter))
     .filter((j) => {
       if (!q) return true;

@@ -985,6 +985,101 @@ body.view-only-mode .col-actions-cell {
   display: none;
 }
 
+/* Today's Jobs Card */
+.today-jobs-card {
+  margin-bottom: 18px;
+}
+
+.today-jobs-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.today-date-pill {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+
+.today-jobs-list {
+  padding: 12px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.today-empty {
+  padding: 16px 8px;
+  text-align: center;
+  font-size: 13.5px;
+  color: var(--text-muted);
+}
+
+.today-job-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-alt);
+}
+
+.today-job-main {
+  min-width: 0;
+  flex: 1;
+}
+
+.today-job-title-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.today-job-meta {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  margin-top: 4px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.today-job-right {
+  text-align: right;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.today-job-price {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.today-job-bal {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.today-job-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
+
 /* Home Summary Bar */
 .home-summary-bar {
   display: grid;
@@ -1467,6 +1562,26 @@ body.view-only-mode .col-actions-cell {
   .select-input { width: 100%; }
   .toolbar-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
   .toolbar-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+  .today-jobs-list { padding: 12px 14px; }
+  .today-job-row {
+    background: #11171d;
+    border-color: rgba(255, 255, 255, 0.08);
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .today-job-right {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255, 255, 255, 0.08);
+  }
+  .today-date-pill {
+    background: #11171d;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #8b98a5;
+  }
   .toast { left: 14px; right: 14px; bottom: 86px; text-align: center; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); }
 }
 

@@ -149,6 +149,21 @@
           </div>
         </div>
 
+        <!-- Today's Jobs Card (Desktop + Mobile) -->
+        <div class="card today-jobs-card" id="todayJobsCard">
+          <div class="card-header today-jobs-head">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <h3 data-i18n="todayJobsTitle">Today's Jobs</h3>
+              <span id="todayJobsDateBadge" class="today-date-pill"></span>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="todayJobsCountBadge" class="mb-pill mb-pill-green">0</span>
+              <button type="button" class="btn btn-sm btn-accent view-hide" onclick="openJobModal()">+ <span data-i18n="btnAddShort">Add</span></button>
+            </div>
+          </div>
+          <div id="todayJobsList" class="today-jobs-list"></div>
+        </div>
+
         <div class="dashboard-grid">
           <div class="card">
             <div class="card-header">
@@ -197,6 +212,7 @@
               <option value="In Progress" data-i18n="statusInProgress">In Progress</option>
               <option value="Completed" data-i18n="statusCompleted">Completed</option>
             </select>
+            <button type="button" id="jobTodayOnlyBtn" class="btn btn-ghost" onclick="toggleTodayJobsFilter()" data-i18n="todayOnlyBtn">Today Only</button>
           </div>
           <div class="toolbar-actions">
             <button type="button" class="btn btn-ghost" onclick="exportCsv('jobs')" data-i18n="exportCsv">Export CSV</button>

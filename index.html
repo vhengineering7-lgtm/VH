@@ -215,6 +215,9 @@
             <button type="button" id="jobTodayOnlyBtn" class="btn btn-ghost" onclick="toggleTodayJobsFilter()" data-i18n="todayOnlyBtn">Today Only</button>
           </div>
           <div class="toolbar-actions">
+            <button type="button" id="invoiceSelectedJobsBtn" class="btn btn-primary" onclick="createInvoiceFromSelectedJobs()" hidden>
+              <span data-i18n="invoiceSelectedBtn">Invoice Selected</span> (<span id="selectedJobsCount">0</span>)
+            </button>
             <button type="button" class="btn btn-ghost" onclick="exportCsv('jobs')" data-i18n="exportCsv">Export CSV</button>
             <button type="button" class="btn btn-accent" onclick="openJobModal()">+ <span data-i18n="addJobBtn">Add New Job</span></button>
           </div>
@@ -225,6 +228,7 @@
             <table>
               <thead>
                 <tr>
+                  <th class="col-actions-cell" style="width:32px;"><input type="checkbox" id="jobsSelectAll" onchange="toggleSelectAllJobs(this.checked)" title="Select All" /></th>
                   <th data-i18n="colDate">Date</th>
                   <th data-i18n="colJobWork">Work Description</th>
                   <th data-i18n="colCustomer">Customer</th>
@@ -561,7 +565,7 @@
 
   <!-- MODAL: ADD / EDIT JOB -->
   <div id="jobModal" class="modal-backdrop no-print" hidden>
-    <div class="modal-card">
+    <div class="modal-card modal-card-wide">
       <div class="modal-header">
         <h3 data-i18n="addJobBtn">Add New Job</h3>
         <button type="button" class="icon-close" onclick="closeModal('jobModal')">&times;</button>
@@ -593,12 +597,20 @@
         <div class="form-row">
           <label>
             <span data-i18n="colCustomer">Customer</span>
-            <input type="text" id="jobCustomer" />
+            <input type="text" id="jobCustomer" list="jobCustomerList" />
+            <datalist id="jobCustomerList"></datalist>
           </label>
           <label>
             <span data-i18n="customerPhone">Phone</span>
             <input type="text" id="jobPhone" />
           </label>
+        </div>
+        <div class="doc-items-section">
+          <div class="doc-items-head">
+            <span data-i18n="jobItemsTitle">Items / Parts Needed (Auto Total)</span>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="addJobItemRow()">+ <span data-i18n="addItemBtn">Add Item</span></button>
+          </div>
+          <div id="jobItemsContainer" class="doc-items-list"></div>
         </div>
         <div class="form-row">
           <label>
@@ -620,6 +632,7 @@
         </label>
         <div class="modal-footer">
           <button type="button" class="btn btn-ghost" onclick="closeModal('jobModal')" data-i18n="cancelBtn">Cancel</button>
+          <button type="button" id="saveAddSameCustBtn" class="btn btn-primary" onclick="saveJobAndAddSameCustomer()" data-i18n="saveAddSameCustBtn">Save &amp; + Same Customer</button>
           <button type="submit" class="btn btn-accent" data-i18n="saveBtn">Save</button>
         </div>
       </form>

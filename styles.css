@@ -533,8 +533,17 @@ tbody tr:hover {
 
 .row-actions {
   display: inline-flex;
-  gap: 6px;
+  gap: 5px;
   justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.job-row-check,
+#jobsSelectAll {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--primary);
+  cursor: pointer;
 }
 
 .empty-cell {

@@ -218,7 +218,12 @@ const I18N = {
     jobPaidTickLabel: "Payment Received / Paid (✓)",
     paidTickBadge: "✓ Paid",
     dateTodayBtn: "Today",
-    dateYesterdayBtn: "Yesterday"
+    dateYesterdayBtn: "Yesterday",
+    jobItemsTitle: "Items / Parts Needed (Auto Total)",
+    saveAddSameCustBtn: "Save & + Same Customer",
+    invoiceSelectedBtn: "Invoice Selected",
+    btnSameCustJob: "+ Job",
+    btnInvoice: "Invoice"
   },
   si: {
     brandTagline: "ව්‍යාපාර සහ ගිණුම් පද්ධතිය",
@@ -423,7 +428,12 @@ const I18N = {
     jobPaidTickLabel: "ගෙවීම් අවසන් (✓ Paid)",
     paidTickBadge: "✓ ගෙව්වා",
     dateTodayBtn: "අද",
-    dateYesterdayBtn: "ඊයේ"
+    dateYesterdayBtn: "ඊයේ",
+    jobItemsTitle: "අවශ්‍ය කොටස් / අයිතම (Auto Total)",
+    saveAddSameCustBtn: "සුරැක + එම පාරිභෝගිකයාටම",
+    invoiceSelectedBtn: "තෝරාගත් ඒවා Invoice කරන්න",
+    btnSameCustJob: "+ වැඩක්",
+    btnInvoice: "Invoice"
   }
 };
 
@@ -460,6 +470,7 @@ let lanSseSource = null;
 let cloudSseSource = null;
 let lastLocalSaveTs = 0;
 let jobTodayOnly = false;
+let selectedJobIds = new Set();
 
 function t(key) {
   const lang = state.settings.lang === "si" ? "si" : "en";
@@ -1236,9 +1247,14 @@ function renderJobsTable() {
   const tbody = document.getElementById("jobsTableBody");
   const tfoot = document.getElementById("jobsTableFoot");
   const viewOnly = isViewOnly();
+  const visibleIds = new Set(rows.map((r) => r.id));
+  selectedJobIds.forEach((id) => {
+    if (!visibleIds.has(id)) selectedJobIds.delete(id);
+  });
+  updateSelectedJobsToolbar();
 
   if (rows.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 7 : 8}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="${viewOnly ? 7 : 9}" class="empty-cell">${escapeHtml(t("noData"))}</td></tr>`;
     tfoot.innerHTML = "";
     return;
   }
@@ -1257,14 +1273,21 @@ function renderJobsTable() {
       const statusBadge =
         j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
       const isPaid = price > 0 && balance === 0;
+      const isChecked = selectedJobIds.has(j.id);
+      const itemsCount = Array.isArray(j.items) ? j.items.length : 0;
 
       return `
         <tr>
+          ${viewOnly ? "" : `
+          <td class="col-actions-cell" data-label="Select">
+            <input type="checkbox" class="job-row-check" ${isChecked ? "checked" : ""} onchange="toggleJobSelection('${j.id}', this.checked)" />
+          </td>`}
           <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(j.date)}</td>
           <td data-label="${escapeHtml(t("colJobWork"))}">
             <div>
               <strong>${escapeHtml(j.title)}</strong>
               ${isPaid ? `<span class="badge badge-paid-tick" style="margin-left:6px;">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
+              ${itemsCount > 0 ? `<div class="text-muted">${itemsCount} items/parts</div>` : ""}
               ${j.notes ? `<div class="text-muted">${escapeHtml(j.notes)}</div>` : ""}
             </div>
           </td>
@@ -1282,6 +1305,8 @@ function renderJobsTable() {
           <td class="text-right col-actions-cell">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-success" onclick="openIncomeModalForJob('${j.id}')">+ ${escapeHtml(t("btnPay"))}</button>
+              <button type="button" class="btn btn-sm btn-accent" onclick="openJobModalForCustomer('${j.id}')">${escapeHtml(t("btnSameCustJob"))}</button>
+              <button type="button" class="btn btn-sm btn-primary" onclick="createInvoiceFromJobs(['${j.id}'])">${escapeHtml(t("btnInvoice"))}</button>
               <button type="button" class="btn btn-sm btn-ghost" onclick="openJobModal('${j.id}')">${escapeHtml(t("btnEdit"))}</button>
               <button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteJob('${j.id}')">${escapeHtml(t("btnDel"))}</button>
             </div>
@@ -1293,7 +1318,7 @@ function renderJobsTable() {
 
   tfoot.innerHTML = `
     <tr>
-      <td colspan="4">${escapeHtml(t("totalLabel"))} (${rows.length})</td>
+      <td colspan="${viewOnly ? 4 : 5}">${escapeHtml(t("totalLabel"))} (${rows.length})</td>
       <td class="text-right">${formatMoney(totalPrice)}</td>
       <td class="text-right text-positive">${formatMoney(totalPaid)}</td>
       <td class="text-right">${formatMoney(totalBalance)}</td>
@@ -2120,6 +2145,36 @@ function copyText(txt) {
 }
 
 // Modals: Jobs
+function toggleJobSelection(jobId, checked) {
+  if (checked) selectedJobIds.add(jobId);
+  else selectedJobIds.delete(jobId);
+  updateSelectedJobsToolbar();
+}
+
+function toggleSelectAllJobs(checked) {
+  document.querySelectorAll("#jobsTableBody .job-row-check").forEach((cb) => {
+    cb.checked = checked;
+  });
+  if (checked) {
+    document.querySelectorAll("#jobsTableBody .job-row-check").forEach((cb) => {
+      const m = (cb.getAttribute("onchange") || "").match(/'([^']+)'/);
+      if (m) selectedJobIds.add(m[1]);
+    });
+  } else {
+    selectedJobIds.clear();
+  }
+  updateSelectedJobsToolbar();
+}
+
+function updateSelectedJobsToolbar() {
+  const btn = document.getElementById("invoiceSelectedJobsBtn");
+  const countEl = document.getElementById("selectedJobsCount");
+  if (!btn || !countEl) return;
+  const count = selectedJobIds.size;
+  countEl.textContent = String(count);
+  btn.hidden = isViewOnly() || count === 0;
+}
+
 function setJobDateOffset(days) {
   const d = new Date();
   d.setDate(d.getDate() + days);
@@ -2128,13 +2183,84 @@ function setJobDateOffset(days) {
   if (el) el.value = str;
 }
 
-function openJobModal(editId = null) {
+function populateJobCustomerList() {
+  const dl = document.getElementById("jobCustomerList");
+  if (!dl) return;
+  const seen = new Set();
+  const names = [];
+  [...state.jobs, ...state.docs].forEach((rec) => {
+    const c = (rec.customer || "").trim();
+    if (c && !seen.has(c.toLowerCase())) {
+      seen.add(c.toLowerCase());
+      names.push(c);
+    }
+  });
+  dl.innerHTML = names.map((n) => `<option value="${escapeHtml(n)}"></option>`).join("");
+}
+
+function appendLineItemRow(containerId, item, onChangeFnName) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+  const row = document.createElement("div");
+  row.className = "doc-item-row";
+  row.innerHTML = `
+    <input type="text" class="di-desc" placeholder="${escapeHtml(t("itemDescPlaceholder"))}" value="${escapeHtml(item.description || "")}" required />
+    <input type="number" class="di-qty" min="0.01" step="0.01" placeholder="${escapeHtml(t("qtyPlaceholder"))}" value="${item.qty ?? 1}" required />
+    <input type="number" class="di-price" min="0" step="0.01" placeholder="${escapeHtml(t("unitPricePlaceholder"))}" value="${item.unitPrice ?? ""}" required />
+    <div class="doc-item-total">${formatMoney((Number(item.qty) || 0) * (Number(item.unitPrice) || 0))}</div>
+    <button type="button" class="btn btn-sm btn-danger-outline" onclick="this.parentElement.remove(); ${onChangeFnName}();">&times;</button>
+  `;
+  row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", window[onChangeFnName]));
+  container.appendChild(row);
+  window[onChangeFnName]();
+}
+
+function addJobItemRow(item = { description: "", qty: 1, unitPrice: "" }) {
+  appendLineItemRow("jobItemsContainer", item, "updateJobPriceFromItems");
+}
+
+function updateJobPriceFromItems() {
+  const rows = document.querySelectorAll("#jobItemsContainer .doc-item-row");
+  const priceEl = document.getElementById("jobPrice");
+  if (!priceEl) return;
+  if (rows.length === 0) {
+    priceEl.readOnly = false;
+    return;
+  }
+  let total = 0;
+  rows.forEach((row) => {
+    const q = parseFloat(row.querySelector(".di-qty").value) || 0;
+    const p = parseFloat(row.querySelector(".di-price").value) || 0;
+    const lineTotal = q * p;
+    row.querySelector(".doc-item-total").textContent = formatMoney(lineTotal);
+    total += lineTotal;
+  });
+  priceEl.readOnly = true;
+  priceEl.value = total.toFixed(2);
+}
+
+function collectLineItems(containerId) {
+  const items = [];
+  document.querySelectorAll(`#${containerId} .doc-item-row`).forEach((row) => {
+    const desc = row.querySelector(".di-desc").value.trim();
+    const qty = parseFloat(row.querySelector(".di-qty").value) || 0;
+    const unitPrice = parseFloat(row.querySelector(".di-price").value) || 0;
+    if (desc) items.push({ description: desc, qty, unitPrice });
+  });
+  return items;
+}
+
+function openJobModal(editId = null, prefillCustomer = null) {
   if (isViewOnly()) return;
   const form = document.getElementById("jobForm");
   form.reset();
   populateLocalizedSelects();
+  populateJobCustomerList();
+  const itemsBox = document.getElementById("jobItemsContainer");
+  if (itemsBox) itemsBox.innerHTML = "";
   const paidCheckEl = document.getElementById("jobPaidNow");
   const paidMethodEl = document.getElementById("jobPaidMethod");
+  const sameCustBtn = document.getElementById("saveAddSameCustBtn");
   if (editId) {
     const job = state.jobs.find((j) => j.id === editId);
     if (!job) return;
@@ -2144,20 +2270,100 @@ function openJobModal(editId = null) {
     document.getElementById("jobTitle").value = job.title || "";
     document.getElementById("jobCustomer").value = job.customer || "";
     document.getElementById("jobPhone").value = job.phone || "";
-    document.getElementById("jobPrice").value = job.price;
+    if (Array.isArray(job.items) && job.items.length > 0) {
+      job.items.forEach((it) => addJobItemRow(it));
+    } else {
+      updateJobPriceFromItems();
+      document.getElementById("jobPrice").value = job.price;
+    }
     document.getElementById("jobNotes").value = job.notes || "";
     const price = Number(job.price) || 0;
     const paid = getJobPaidTotal(job.id);
     if (paidCheckEl) paidCheckEl.checked = price > 0 && paid >= price;
     if (paidMethodEl) paidMethodEl.value = "Cash";
+    if (sameCustBtn) sameCustBtn.hidden = true;
   } else {
     document.getElementById("jobId").value = "";
-    document.getElementById("jobDate").value = getTodayStr();
+    document.getElementById("jobDate").value = (prefillCustomer && prefillCustomer.date) || getTodayStr();
     document.getElementById("jobStatus").value = "Pending";
+    if (prefillCustomer) {
+      document.getElementById("jobCustomer").value = prefillCustomer.customer || "";
+      document.getElementById("jobPhone").value = prefillCustomer.phone || "";
+    }
+    updateJobPriceFromItems();
     if (paidCheckEl) paidCheckEl.checked = false;
     if (paidMethodEl) paidMethodEl.value = "Cash";
+    if (sameCustBtn) sameCustBtn.hidden = false;
   }
   document.getElementById("jobModal").hidden = false;
+}
+
+function openJobModalForCustomer(jobId) {
+  if (isViewOnly()) return;
+  const job = state.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  openJobModal(null, { customer: job.customer || "", phone: job.phone || "", date: getTodayStr() });
+}
+
+function createInvoiceFromJobs(jobIds) {
+  if (isViewOnly()) return;
+  const jobs = (jobIds || []).map((id) => state.jobs.find((j) => j.id === id)).filter(Boolean);
+  if (jobs.length === 0) return;
+
+  const first = jobs[0];
+  const multi = jobs.length > 1;
+  const items = [];
+  let totalPaid = 0;
+
+  jobs.forEach((j) => {
+    totalPaid += getJobPaidTotal(j.id);
+    if (Array.isArray(j.items) && j.items.length > 0) {
+      j.items.forEach((it) => {
+        items.push({
+          description: multi ? `${j.title} — ${it.description}` : it.description,
+          qty: Number(it.qty) || 1,
+          unitPrice: Number(it.unitPrice) || 0
+        });
+      });
+    } else {
+      items.push({
+        description: j.title,
+        qty: 1,
+        unitPrice: Number(j.price) || 0
+      });
+    }
+  });
+
+  const subtotal = items.reduce((s, it) => s + it.qty * it.unitPrice, 0);
+  const inv = {
+    id: uid("doc"),
+    type: "Invoice",
+    number: nextDocNumber("Invoice"),
+    date: getTodayStr(),
+    dueDate: "",
+    customer: first.customer || "Walk-in Customer",
+    phone: first.phone || "",
+    address: "",
+    status: totalPaid >= subtotal && subtotal > 0 ? "Paid" : "Sent",
+    discount: 0,
+    paid: totalPaid,
+    notes: "",
+    items
+  };
+
+  state.docs.push(inv);
+  selectedJobIds.clear();
+  const selAll = document.getElementById("jobsSelectAll");
+  if (selAll) selAll.checked = false;
+  saveState();
+  switchTab("docs");
+  renderDocPreview(inv.id);
+  showToast(`Created ${inv.number}`);
+}
+
+function createInvoiceFromSelectedJobs() {
+  if (selectedJobIds.size === 0) return;
+  createInvoiceFromJobs(Array.from(selectedJobIds));
 }
 
 function deleteJob(id) {
@@ -2311,19 +2517,7 @@ function nextDocNumber(type) {
 }
 
 function addDocItemRow(item = { description: "", qty: 1, unitPrice: "" }) {
-  const container = document.getElementById("docItemsContainer");
-  const row = document.createElement("div");
-  row.className = "doc-item-row";
-  row.innerHTML = `
-    <input type="text" class="di-desc" placeholder="${escapeHtml(t("itemDescPlaceholder"))}" value="${escapeHtml(item.description || "")}" required />
-    <input type="number" class="di-qty" min="0.01" step="0.01" placeholder="${escapeHtml(t("qtyPlaceholder"))}" value="${item.qty ?? 1}" required />
-    <input type="number" class="di-price" min="0" step="0.01" placeholder="${escapeHtml(t("unitPricePlaceholder"))}" value="${item.unitPrice ?? ""}" required />
-    <div class="doc-item-total">${formatMoney((Number(item.qty) || 0) * (Number(item.unitPrice) || 0))}</div>
-    <button type="button" class="btn btn-sm btn-danger-outline" onclick="this.parentElement.remove(); updateDocTotalPreview();">&times;</button>
-  `;
-  row.querySelectorAll("input").forEach((inp) => inp.addEventListener("input", updateDocTotalPreview));
-  container.appendChild(row);
-  updateDocTotalPreview();
+  appendLineItemRow("docItemsContainer", item, "updateDocTotalPreview");
 }
 
 function updateDocTotalPreview() {
@@ -2622,7 +2816,73 @@ function clearAllData() {
   showToast("All records cleared.");
 }
 
-// Event Listeners
+function saveJobFromForm(keepSameCustomer = false) {
+  const form = document.getElementById("jobForm");
+  if (!form.reportValidity()) return;
+
+  const id = document.getElementById("jobId").value;
+  const items = collectLineItems("jobItemsContainer");
+  const payload = {
+    id: id || uid("job"),
+    date: document.getElementById("jobDate").value,
+    status: document.getElementById("jobStatus").value,
+    title: document.getElementById("jobTitle").value.trim(),
+    customer: document.getElementById("jobCustomer").value.trim(),
+    phone: document.getElementById("jobPhone").value.trim(),
+    price: parseFloat(document.getElementById("jobPrice").value) || 0,
+    notes: document.getElementById("jobNotes").value.trim(),
+    items
+  };
+  state.jobs = id ? state.jobs.map((j) => (j.id === id ? payload : j)) : [...state.jobs, payload];
+
+  const paidNowEl = document.getElementById("jobPaidNow");
+  if (paidNowEl && paidNowEl.checked && payload.price > 0) {
+    const alreadyPaid = getJobPaidTotal(payload.id);
+    const due = Math.max(0, payload.price - alreadyPaid);
+    if (due > 0) {
+      const methodEl = document.getElementById("jobPaidMethod");
+      state.income = [
+        ...state.income,
+        {
+          id: uid("inc"),
+          date: payload.date,
+          jobId: payload.id,
+          description: payload.title,
+          customer: payload.customer,
+          method: (methodEl && methodEl.value) || "Cash",
+          amount: due,
+          notes: "Paid on job entry"
+        }
+      ];
+    }
+  }
+
+  if (selectedMonth !== "all" && payload.date && !matchesMonth(payload.date)) {
+    selectedMonth = payload.date.slice(0, 7);
+    const mf = document.getElementById("monthFilter");
+    if (mf) mf.value = selectedMonth;
+  }
+  if (jobTodayOnly && payload.date !== getTodayStr()) {
+    jobTodayOnly = false;
+    const btn = document.getElementById("jobTodayOnlyBtn");
+    if (btn) btn.classList.remove("active-filter");
+  }
+
+  saveState();
+  renderAll();
+
+  if (keepSameCustomer) {
+    openJobModal(null, { customer: payload.customer, phone: payload.phone, date: payload.date });
+    showToast("Saved! Add next job for same customer.");
+  } else {
+    closeModal("jobModal");
+    showToast("Saved!");
+  }
+}
+
+function saveJobAndAddSameCustomer() {
+  saveJobFromForm(true);
+}
 document.addEventListener("DOMContentLoaded", () => {
   const monthInput = document.getElementById("monthFilter");
   monthInput.value = selectedMonth;
@@ -2683,58 +2943,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  document.getElementById("jobCustomer").addEventListener("change", (e) => {
+    const val = (e.target.value || "").trim().toLowerCase();
+    const phoneEl = document.getElementById("jobPhone");
+    if (!val || (phoneEl && phoneEl.value.trim())) return;
+    const match = state.jobs.find((j) => (j.customer || "").trim().toLowerCase() === val && j.phone);
+    if (match && phoneEl) phoneEl.value = match.phone;
+  });
+
   document.getElementById("jobForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    const id = document.getElementById("jobId").value;
-    const payload = {
-      id: id || uid("job"),
-      date: document.getElementById("jobDate").value,
-      status: document.getElementById("jobStatus").value,
-      title: document.getElementById("jobTitle").value.trim(),
-      customer: document.getElementById("jobCustomer").value.trim(),
-      phone: document.getElementById("jobPhone").value.trim(),
-      price: parseFloat(document.getElementById("jobPrice").value) || 0,
-      notes: document.getElementById("jobNotes").value.trim()
-    };
-    state.jobs = id ? state.jobs.map((j) => (j.id === id ? payload : j)) : [...state.jobs, payload];
-
-    const paidNowEl = document.getElementById("jobPaidNow");
-    if (paidNowEl && paidNowEl.checked && payload.price > 0) {
-      const alreadyPaid = getJobPaidTotal(payload.id);
-      const due = Math.max(0, payload.price - alreadyPaid);
-      if (due > 0) {
-        const methodEl = document.getElementById("jobPaidMethod");
-        state.income = [
-          ...state.income,
-          {
-            id: uid("inc"),
-            date: payload.date,
-            jobId: payload.id,
-            description: payload.title,
-            customer: payload.customer,
-            method: (methodEl && methodEl.value) || "Cash",
-            amount: due,
-            notes: "Paid on job entry"
-          }
-        ];
-      }
-    }
-
-    if (selectedMonth !== "all" && payload.date && !matchesMonth(payload.date)) {
-      selectedMonth = payload.date.slice(0, 7);
-      const mf = document.getElementById("monthFilter");
-      if (mf) mf.value = selectedMonth;
-    }
-    if (jobTodayOnly && payload.date !== getTodayStr()) {
-      jobTodayOnly = false;
-      const btn = document.getElementById("jobTodayOnlyBtn");
-      if (btn) btn.classList.remove("active-filter");
-    }
-
-    saveState();
-    closeModal("jobModal");
-    renderAll();
-    showToast("Saved!");
+    saveJobFromForm(false);
   });
 
   document.getElementById("incomeForm").addEventListener("submit", (e) => {

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1014" />
-  <title>VH Engineering — Company Management</title>
+  <title>My Biz Manager — Business Management</title>
   <link rel="icon" type="image/x-icon" href="app.ico" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.json" />
@@ -17,8 +17,8 @@
       <div class="brand">
         <div class="brand-logo" aria-hidden="true"><img src="icon-192.png" alt="Logo" /></div>
         <div class="brand-text">
-          <h1 id="sidebarCompanyName">VH Engineering</h1>
-          <span id="sidebarTagline" data-i18n="brandTagline">Workshop &amp; Accounts</span>
+          <h1 id="sidebarCompanyName">My Biz Manager</h1>
+          <span id="sidebarTagline" data-i18n="brandTagline">Business &amp; Accounts</span>
         </div>
       </div>
 
@@ -78,8 +78,8 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <div class="mobile-header-title">
-          <div id="mobileCompanyTitle" class="mobile-greet">VH Engineering</div>
-          <div id="mobileCompanySub" class="mobile-sub" data-i18n="brandTagline">Workshop &amp; Accounts</div>
+          <div id="mobileCompanyTitle" class="mobile-greet">My Biz Manager</div>
+          <div id="mobileCompanySub" class="mobile-sub" data-i18n="brandTagline">Business &amp; Accounts</div>
         </div>
         <div class="mobile-avatar-wrap" onclick="switchTab(isViewOnly() ? 'jobs' : 'dashboard')">
           <img src="icon-192.png" alt="Logo" />
@@ -426,10 +426,16 @@
               <h3 data-i18n="companyProfile">Company Profile</h3>
             </div>
             <form id="settingsForm" class="form-stack">
-              <label>
-                <span data-i18n="companyNameLabel">Company Name</span>
-                <input type="text" id="settingCompanyName" required />
-              </label>
+              <div class="form-row">
+                <label>
+                  <span data-i18n="appNameLabel">App Name</span>
+                  <input type="text" id="settingAppName" placeholder="My Biz Manager" required />
+                </label>
+                <label>
+                  <span data-i18n="companyNameLabel">Company Name</span>
+                  <input type="text" id="settingCompanyName" placeholder="Your Company Name" required />
+                </label>
+              </div>
               <label>
                 <span data-i18n="companyTaglineLabel">Tagline / Services</span>
                 <input type="text" id="settingTagline" />
@@ -566,6 +572,10 @@
           <label>
             <span data-i18n="colDate">Date</span>
             <input type="date" id="jobDate" required />
+            <div class="quick-date-row">
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setJobDateOffset(0)" data-i18n="dateTodayBtn">Today</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="setJobDateOffset(-1)" data-i18n="dateYesterdayBtn">Yesterday</button>
+            </div>
           </label>
           <label>
             <span data-i18n="colStatus">Status</span>
@@ -590,9 +600,19 @@
             <input type="text" id="jobPhone" />
           </label>
         </div>
-        <label>
-          <span data-i18n="colJobPrice">Job Price</span>
-          <input type="number" id="jobPrice" min="0" step="0.01" placeholder="0.00" required />
+        <div class="form-row">
+          <label>
+            <span data-i18n="colJobPrice">Job Price</span>
+            <input type="number" id="jobPrice" min="0" step="0.01" placeholder="0.00" required />
+          </label>
+          <label>
+            <span data-i18n="colMethod">Payment Method</span>
+            <select id="jobPaidMethod"></select>
+          </label>
+        </div>
+        <label class="paid-tick-box">
+          <input type="checkbox" id="jobPaidNow" />
+          <span data-i18n="jobPaidTickLabel">Payment Received / Paid (✓)</span>
         </label>
         <label>
           <span data-i18n="notesLabel">Notes</span>
@@ -908,12 +928,12 @@
         <button type="button" class="icon-close" onclick="closeModal('mobileMoreModal')">&times;</button>
       </div>
       <div class="mobile-more-list">
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('income');" data-i18n="navIncome">Money Received</button>
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('expenses');" data-i18n="navExpenses">Expenses</button>
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('docs');" data-i18n="navDocs">Quotations &amp; Invoices</button>
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('report');" data-i18n="navReport">Monthly PDF Report</button>
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); switchTab('settings');" data-i18n="navSettings">Settings &amp; Backup</button>
-        <button type="button" class="more-nav-btn view-hide" onclick="closeModal('mobileMoreModal'); openMobileConnectModal();" data-i18n="mobileConnectBtn">Connect Mobile</button>
+        <button type="button" class="more-nav-btn more-c-green view-hide" onclick="closeModal('mobileMoreModal'); switchTab('income');" data-i18n="navIncome">Money Received</button>
+        <button type="button" class="more-nav-btn more-c-red view-hide" onclick="closeModal('mobileMoreModal'); switchTab('expenses');" data-i18n="navExpenses">Expenses</button>
+        <button type="button" class="more-nav-btn more-c-blue view-hide" onclick="closeModal('mobileMoreModal'); switchTab('docs');" data-i18n="navDocs">Quotations &amp; Invoices</button>
+        <button type="button" class="more-nav-btn more-c-amber view-hide" onclick="closeModal('mobileMoreModal'); switchTab('report');" data-i18n="navReport">Monthly PDF Report</button>
+        <button type="button" class="more-nav-btn more-c-purple view-hide" onclick="closeModal('mobileMoreModal'); switchTab('settings');" data-i18n="navSettings">Settings &amp; Backup</button>
+        <button type="button" class="more-nav-btn more-c-cyan view-hide" onclick="closeModal('mobileMoreModal'); openMobileConnectModal();" data-i18n="mobileConnectBtn">Connect Mobile</button>
         <div class="more-lang-row">
           <button type="button" class="btn btn-ghost" onclick="setLanguage('en'); closeModal('mobileMoreModal');">English</button>
           <button type="button" class="btn btn-ghost" onclick="setLanguage('si'); closeModal('mobileMoreModal');">සිංහල</button>

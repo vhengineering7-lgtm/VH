@@ -1,7 +1,7 @@
 {
-  "name": "VH Engineering",
-  "short_name": "VH Eng",
-  "description": "VH Engineering — Workshop, Jobs, Accounts & Billing",
+  "name": "My Biz Manager",
+  "short_name": "Biz Manager",
+  "description": "My Biz Manager — Business, Jobs, Accounts & Billing",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0b1014",

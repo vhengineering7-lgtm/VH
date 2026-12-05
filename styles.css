@@ -977,6 +977,43 @@ body.view-only-mode .col-actions-cell {
   display: none !important;
 }
 
+/* Quick Date Row & Paid Tick */
+.quick-date-row {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.paid-tick-box {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #86efac;
+  background: #f0fdf4;
+  color: #166534;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.paid-tick-box input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  accent-color: #16a34a;
+  cursor: pointer;
+  margin: 0;
+}
+
+.badge-paid-tick {
+  background: #dcfce7;
+  color: #15803d;
+  border: 1px solid #86efac;
+  font-weight: 700;
+}
+
 /* Mobile Fintech Shell Elements (hidden on desktop) */
 .mobile-app-header,
 .mobile-dash-cards,
@@ -1263,11 +1300,33 @@ body.view-only-mode .col-actions-cell {
     gap: 14px;
     margin-bottom: 16px;
   }
-  .mb-hero-card,
-  .mb-mini-card,
-  .mb-home-card {
+  .mb-hero-card {
+    background: linear-gradient(145deg, #172542 0%, #101827 100%);
+    border: 1px solid rgba(96, 165, 250, 0.28);
+    border-radius: 20px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mb-mini-card {
     background: linear-gradient(145deg, #1b222c 0%, #141a21 100%);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+  }
+  .mb-pair-grid .mb-mini-card:first-child {
+    background: linear-gradient(145deg, #122620 0%, #12191e 100%);
+    border-color: rgba(52, 211, 153, 0.26);
+  }
+  .mb-pair-grid .mb-mini-card:last-child {
+    background: linear-gradient(145deg, #28161a 0%, #15171d 100%);
+    border-color: rgba(248, 113, 113, 0.26);
+  }
+  .mb-home-card {
+    background: linear-gradient(135deg, #1e1633 0%, #2a1947 100%);
+    border: 1px solid rgba(167, 139, 250, 0.3);
     border-radius: 20px;
     padding: 18px;
     position: relative;
@@ -1562,10 +1621,20 @@ body.view-only-mode .col-actions-cell {
   .select-input { width: 100%; }
   .toolbar-actions { width: 100%; display: flex; flex-wrap: wrap; gap: 8px; }
   .toolbar-actions .btn { flex: 1 1 auto; justify-content: center; min-height: 40px; }
+  .today-jobs-card {
+    background: linear-gradient(145deg, #261910 0%, #161820 100%) !important;
+    border: 1px solid rgba(251, 146, 60, 0.34) !important;
+  }
+  .today-jobs-card .card-header {
+    border-bottom-color: rgba(251, 146, 60, 0.22);
+  }
+  .today-jobs-card .card-header h3 {
+    color: #fdba74;
+  }
   .today-jobs-list { padding: 12px 14px; }
   .today-job-row {
-    background: #11171d;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(15, 20, 26, 0.72);
+    border-color: rgba(251, 146, 60, 0.2);
     flex-direction: column;
     align-items: stretch;
   }
@@ -1578,10 +1647,26 @@ body.view-only-mode .col-actions-cell {
     border-top: 1px dashed rgba(255, 255, 255, 0.08);
   }
   .today-date-pill {
-    background: #11171d;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #8b98a5;
+    background: rgba(251, 146, 60, 0.14);
+    border-color: rgba(251, 146, 60, 0.35);
+    color: #fdba74;
   }
+  .badge-paid-tick {
+    background: rgba(52, 211, 153, 0.2);
+    color: #34d399;
+    border-color: rgba(52, 211, 153, 0.4);
+  }
+  .paid-tick-box {
+    background: rgba(52, 211, 153, 0.12);
+    border-color: rgba(52, 211, 153, 0.35);
+    color: #34d399;
+  }
+  .more-c-green { border-left: 4px solid #34d399 !important; }
+  .more-c-red { border-left: 4px solid #f87171 !important; }
+  .more-c-blue { border-left: 4px solid #38bdf8 !important; }
+  .more-c-amber { border-left: 4px solid #fb923c !important; }
+  .more-c-purple { border-left: 4px solid #a78bfa !important; }
+  .more-c-cyan { border-left: 4px solid #22d3ee !important; }
   .toast { left: 14px; right: 14px; bottom: 86px; text-align: center; background: #1e293b; border: 1px solid rgba(255,255,255,0.12); }
 }
 
@@ -1621,6 +1706,11 @@ body.view-only-mode .col-actions-cell {
     margin-bottom: 10px;
     box-shadow: none;
   }
+  #tab-jobs .table-wrap tbody tr { border-left: 4px solid #10b981; }
+  #tab-income .table-wrap tbody tr { border-left: 4px solid #34d399; }
+  #tab-expenses .table-wrap tbody tr { border-left: 4px solid #f87171; }
+  #tab-home .table-wrap tbody tr { border-left: 4px solid #a78bfa; }
+  #tab-docs .table-wrap tbody tr { border-left: 4px solid #38bdf8; }
   .table-wrap tbody td {
     display: flex;
     justify-content: space-between;

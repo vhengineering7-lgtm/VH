@@ -15,7 +15,8 @@ const DOC_STATUSES = ["Draft", "Sent", "Accepted", "Paid"];
 
 const I18N = {
   en: {
-    brandTagline: "Workshop & Accounts",
+    brandTagline: "Business & Accounts",
+    appNameLabel: "App Name",
     navDashboard: "Dashboard",
     navJobs: "Jobs & Prices",
     navIncome: "Money Received",
@@ -114,10 +115,10 @@ const I18N = {
     mobileConnectTitle: "Connect from Mobile & Home",
     mobileConnectDesc: "Connect your phone to the same Wi-Fi network as this computer and open one of the links below in Chrome or Safari to update records from your phone.",
     mobileFirewallTip: "Note: If Windows Firewall asks for permission, allow access on Private networks. Changes made on your phone sync automatically.",
-    workshopWifiSection: "1. Workshop Wi-Fi (Local Network)",
+    workshopWifiSection: "1. Office / Local Wi-Fi (Local Network)",
     homeRemoteSection: "2. View from Home / Anywhere (Cloud Web Link)",
     cloudSyncTitle: "Cloud Sync (View from Home & Mobile)",
-    cloudSyncDesc: "Connect a free Firebase Realtime Database URL to auto-sync live across your Workshop PC, Mobile Phone, and Home Web Browser from anywhere.",
+    cloudSyncDesc: "Connect a free Firebase Realtime Database URL to auto-sync live across your PC, Mobile Phone, and Home Web Browser from anywhere.",
     cloudDbUrlLabel: "Firebase Realtime Database URL",
     cloudChannelLabel: "Company Sync Key",
     cloudAuthLabel: "Auth Secret (Optional)",
@@ -213,10 +214,15 @@ const I18N = {
     todayJobsTitle: "Today's Jobs",
     todayOnlyBtn: "Today Only",
     noTodayJobs: "No jobs added for today yet.",
-    btnAddShort: "Add"
+    btnAddShort: "Add",
+    jobPaidTickLabel: "Payment Received / Paid (✓)",
+    paidTickBadge: "✓ Paid",
+    dateTodayBtn: "Today",
+    dateYesterdayBtn: "Yesterday"
   },
   si: {
-    brandTagline: "වැඩපොළ සහ ගිණුම් පද්ධතිය",
+    brandTagline: "ව්‍යාපාර සහ ගිණුම් පද්ධතිය",
+    appNameLabel: "App එකේ නම",
     navDashboard: "මුල් පිටුව",
     navJobs: "කරන වැඩ සහ මිල",
     navIncome: "ලැබුණු මුදල්",
@@ -315,10 +321,10 @@ const I18N = {
     mobileConnectTitle: "දුරකථනයෙන් සහ ගෙදර සිට සම්බන්ධ වන්න",
     mobileConnectDesc: "ඔබේ දුරකථනය මෙම පරිගණකය ඇති Wi-Fi ජාලයටම සම්බන්ධ කර, පහත ලින්ක් එක Chrome හෝ Safari වල open කර දුරකථනයෙන් දත්ත ඇතුළත් කරන්න.",
     mobileFirewallTip: "සටහන: Windows Firewall අවසරය ඉල්ලුවොත් Private networks සඳහා Allow කරන්න. දුරකථනයෙන් දමන දත්ත ඉබේම පරිගණකයට යාවත්කාලීන වේ.",
-    workshopWifiSection: "1. වැඩපොළේ Wi-Fi ජාලය (Local)",
+    workshopWifiSection: "1. කාර්යාල Wi-Fi ජාලය (Local)",
     homeRemoteSection: "2. ගෙදර සිට හෝ ඕනෑම තැනක සිට බැලීමට (Cloud Web Link)",
     cloudSyncTitle: "Cloud Sync (ගෙදර සිට බැලීමට සහ Mobile Update)",
-    cloudSyncDesc: "නොමිලේ Firebase Realtime Database URL එකක් සම්බන්ධ කර වැඩපොළේ PC එක, Mobile Phone එක සහ ගෙදර Web Browser එක අතර සජීවීව දත්ත auto-update කරගන්න.",
+    cloudSyncDesc: "නොමිලේ Firebase Realtime Database URL එකක් සම්බන්ධ කර ඔබේ PC එක, Mobile Phone එක සහ ගෙදර Web Browser එක අතර සජීවීව දත්ත auto-update කරගන්න.",
     cloudDbUrlLabel: "Firebase Realtime Database URL",
     cloudChannelLabel: "සමාගම් Sync අංකය (Key)",
     cloudAuthLabel: "Auth රහස් කේතය (අත්‍යවශ්‍ය නොවේ)",
@@ -413,15 +419,20 @@ const I18N = {
     todayJobsTitle: "අද වැඩ (Today's Jobs)",
     todayOnlyBtn: "අද වැඩ පමණක්",
     noTodayJobs: "අද දිනයට තවම වැඩ ඇතුළත් කර නැත.",
-    btnAddShort: "එක් කරන්න"
+    btnAddShort: "එක් කරන්න",
+    jobPaidTickLabel: "ගෙවීම් අවසන් (✓ Paid)",
+    paidTickBadge: "✓ ගෙව්වා",
+    dateTodayBtn: "අද",
+    dateYesterdayBtn: "ඊයේ"
   }
 };
 
 function getDefaultData() {
   return {
     settings: {
-      companyName: "VH Engineering",
-      tagline: "Engineering, Fabrication & Technical Services",
+      appName: "My Biz Manager",
+      companyName: "My Business",
+      tagline: "Sales, Services & Accounts",
       address: "Sri Lanka",
       phone: "",
       currency: "Rs.",
@@ -823,7 +834,7 @@ function showToast(msg) {
 // Populate localized <select> options cleanly in one language
 function populateLocalizedSelects() {
   const methodHtml = PAYMENT_METHODS.map((m) => `<option value="${m}">${escapeHtml(tEnum(m))}</option>`).join("");
-  ["incomeMethod", "expenseMethod", "homeMethod"].forEach((id) => {
+  ["incomeMethod", "expenseMethod", "homeMethod", "jobPaidMethod"].forEach((id) => {
     const el = document.getElementById(id);
     if (!el) return;
     const prev = el.value;
@@ -942,6 +953,7 @@ function renderTodayJobs() {
       const price = Number(j.price) || 0;
       const paid = getJobPaidTotal(j.id);
       const balance = Math.max(0, price - paid);
+      const isPaid = price > 0 && balance === 0;
       const statusBadge =
         j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
 
@@ -951,6 +963,7 @@ function renderTodayJobs() {
             <div class="today-job-title-line">
               <strong>${escapeHtml(j.title)}</strong>
               <span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span>
+              ${isPaid ? `<span class="badge badge-paid-tick">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
             </div>
             <div class="today-job-meta">
               <span>${escapeHtml(j.customer || "-")}</span>
@@ -995,10 +1008,14 @@ function renderAll() {
 }
 
 function renderBrand() {
-  const name = state.settings.companyName || "VH Engineering";
-  document.getElementById("sidebarCompanyName").textContent = name;
+  const companyName = state.settings.companyName || "My Business";
+  const appName = state.settings.appName || "My Biz Manager";
+  document.title = `${companyName} — ${appName}`;
+  document.getElementById("sidebarCompanyName").textContent = companyName;
   const mbTitle = document.getElementById("mobileCompanyTitle");
-  if (mbTitle) mbTitle.textContent = name;
+  if (mbTitle) mbTitle.textContent = companyName;
+  const mbSub = document.getElementById("mobileCompanySub");
+  if (mbSub) mbSub.textContent = appName;
   document.getElementById("allMonthsBtn").classList.toggle("active-filter", selectedMonth === "all");
 }
 
@@ -1239,6 +1256,7 @@ function renderJobsTable() {
 
       const statusBadge =
         j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
+      const isPaid = price > 0 && balance === 0;
 
       return `
         <tr>
@@ -1246,6 +1264,7 @@ function renderJobsTable() {
           <td data-label="${escapeHtml(t("colJobWork"))}">
             <div>
               <strong>${escapeHtml(j.title)}</strong>
+              ${isPaid ? `<span class="badge badge-paid-tick" style="margin-left:6px;">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
               ${j.notes ? `<div class="text-muted">${escapeHtml(j.notes)}</div>` : ""}
             </div>
           </td>
@@ -1957,7 +1976,9 @@ function renderReport() {
 }
 
 function renderSettingsForm() {
-  document.getElementById("settingCompanyName").value = state.settings.companyName || "VH Engineering";
+  const appEl = document.getElementById("settingAppName");
+  if (appEl) appEl.value = state.settings.appName || "My Biz Manager";
+  document.getElementById("settingCompanyName").value = state.settings.companyName || "My Business";
   document.getElementById("settingTagline").value = state.settings.tagline || "";
   document.getElementById("settingAddress").value = state.settings.address || "";
   document.getElementById("settingPhone").value = state.settings.phone || "";
@@ -2099,10 +2120,21 @@ function copyText(txt) {
 }
 
 // Modals: Jobs
+function setJobDateOffset(days) {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  const str = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  const el = document.getElementById("jobDate");
+  if (el) el.value = str;
+}
+
 function openJobModal(editId = null) {
   if (isViewOnly()) return;
   const form = document.getElementById("jobForm");
   form.reset();
+  populateLocalizedSelects();
+  const paidCheckEl = document.getElementById("jobPaidNow");
+  const paidMethodEl = document.getElementById("jobPaidMethod");
   if (editId) {
     const job = state.jobs.find((j) => j.id === editId);
     if (!job) return;
@@ -2114,10 +2146,16 @@ function openJobModal(editId = null) {
     document.getElementById("jobPhone").value = job.phone || "";
     document.getElementById("jobPrice").value = job.price;
     document.getElementById("jobNotes").value = job.notes || "";
+    const price = Number(job.price) || 0;
+    const paid = getJobPaidTotal(job.id);
+    if (paidCheckEl) paidCheckEl.checked = price > 0 && paid >= price;
+    if (paidMethodEl) paidMethodEl.value = "Cash";
   } else {
     document.getElementById("jobId").value = "";
     document.getElementById("jobDate").value = getTodayStr();
     document.getElementById("jobStatus").value = "Pending";
+    if (paidCheckEl) paidCheckEl.checked = false;
+    if (paidMethodEl) paidMethodEl.value = "Cash";
   }
   document.getElementById("jobModal").hidden = false;
 }
@@ -2500,7 +2538,8 @@ function exportCsv(kind) {
 
   const csvCell = (val) => `"${String(val ?? "").replace(/"/g, '""')}"`;
   const csvContent = "\uFEFF" + [headers, ...rows].map((r) => r.map(csvCell).join(",")).join("\n");
-  downloadBlob(csvContent, `VH-Engineering_${kind}_${selectedMonth}.csv`, "text/csv;charset=utf-8;");
+  const safeSlug = (state.settings.companyName || "My-Business").replace(/[^a-zA-Z0-9_-]+/g, "-");
+  downloadBlob(csvContent, `${safeSlug}_${kind}_${selectedMonth}.csv`, "text/csv;charset=utf-8;");
 }
 
 function downloadBlob(content, filename, type) {
@@ -2517,7 +2556,8 @@ function downloadBlob(content, filename, type) {
 
 function exportBackupJson() {
   const json = JSON.stringify(state, null, 2);
-  downloadBlob(json, `VH-Engineering-Backup-${getTodayStr()}.json`, "application/json");
+  const safeSlug = (state.settings.companyName || "My-Business").replace(/[^a-zA-Z0-9_-]+/g, "-");
+  downloadBlob(json, `${safeSlug}-Backup-${getTodayStr()}.json`, "application/json");
   showToast("Backup downloaded.");
 }
 
@@ -2657,6 +2697,40 @@ document.addEventListener("DOMContentLoaded", () => {
       notes: document.getElementById("jobNotes").value.trim()
     };
     state.jobs = id ? state.jobs.map((j) => (j.id === id ? payload : j)) : [...state.jobs, payload];
+
+    const paidNowEl = document.getElementById("jobPaidNow");
+    if (paidNowEl && paidNowEl.checked && payload.price > 0) {
+      const alreadyPaid = getJobPaidTotal(payload.id);
+      const due = Math.max(0, payload.price - alreadyPaid);
+      if (due > 0) {
+        const methodEl = document.getElementById("jobPaidMethod");
+        state.income = [
+          ...state.income,
+          {
+            id: uid("inc"),
+            date: payload.date,
+            jobId: payload.id,
+            description: payload.title,
+            customer: payload.customer,
+            method: (methodEl && methodEl.value) || "Cash",
+            amount: due,
+            notes: "Paid on job entry"
+          }
+        ];
+      }
+    }
+
+    if (selectedMonth !== "all" && payload.date && !matchesMonth(payload.date)) {
+      selectedMonth = payload.date.slice(0, 7);
+      const mf = document.getElementById("monthFilter");
+      if (mf) mf.value = selectedMonth;
+    }
+    if (jobTodayOnly && payload.date !== getTodayStr()) {
+      jobTodayOnly = false;
+      const btn = document.getElementById("jobTodayOnlyBtn");
+      if (btn) btn.classList.remove("active-filter");
+    }
+
     saveState();
     closeModal("jobModal");
     renderAll();
@@ -2759,7 +2833,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("settingsForm").addEventListener("submit", (e) => {
     e.preventDefault();
-    state.settings.companyName = document.getElementById("settingCompanyName").value.trim() || "VH Engineering";
+    const appEl = document.getElementById("settingAppName");
+    if (appEl) state.settings.appName = appEl.value.trim() || "My Biz Manager";
+    state.settings.companyName = document.getElementById("settingCompanyName").value.trim() || "My Business";
     state.settings.tagline = document.getElementById("settingTagline").value.trim();
     state.settings.address = document.getElementById("settingAddress").value.trim();
     state.settings.phone = document.getElementById("settingPhone").value.trim();

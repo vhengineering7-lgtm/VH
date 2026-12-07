@@ -27,6 +27,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   margin: 0;
   font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, "Noto Sans Sinhala", sans-serif;
@@ -982,7 +986,10 @@ body.view-only-mode .nav-item:not([data-tab="jobs"]):not([data-tab="home"]),
 body.view-only-mode #mobileConnectBtn,
 body.view-only-mode #quickPdfBtn,
 body.view-only-mode .toolbar-actions,
-body.view-only-mode .col-actions-cell {
+body.view-only-mode .col-actions-cell,
+body.view-hide-jobs .nav-item[data-tab="jobs"],
+body.view-hide-jobs .mb-nav-item[data-tab="jobs"],
+body.view-hide-jobs #todayJobsCard {
   display: none !important;
 }
 
@@ -1021,6 +1028,230 @@ body.view-only-mode .col-actions-cell {
   color: #15803d;
   border: 1px solid #86efac;
   font-weight: 700;
+}
+
+.badge-hidden-home {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fcd34d;
+  font-weight: 700;
+}
+
+.hide-home-tick-box {
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed #cbd5e1;
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+/* Job Detail Modal */
+.job-detail-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  margin-bottom: 12px;
+  font-size: 13px;
+}
+.job-detail-meta span {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+.job-detail-meta a {
+  color: var(--primary);
+  text-decoration: none;
+  font-weight: 700;
+}
+.job-detail-sec {
+  margin-top: 12px;
+}
+.job-detail-sec h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.job-detail-items {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.jd-item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+}
+.job-detail-note {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.job-detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.mb-home-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mb-cashout-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(248, 113, 113, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.38);
+  color: #fca5a5;
+  font-size: 11.5px;
+  font-weight: 700;
+  font-family: inherit;
+  cursor: pointer;
+}
+.mb-cashout-pill:hover {
+  background: rgba(248, 113, 113, 0.28);
+}
+
+.badge-btn {
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  font-family: inherit;
+  cursor: pointer;
+  transition: transform 0.08s, filter 0.15s;
+}
+.badge-btn:hover {
+  filter: brightness(0.94);
+}
+.badge-btn:active {
+  transform: scale(0.95);
+}
+
+.clickable-card {
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.clickable-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+}
+.clickable-row {
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.12s ease;
+}
+.clickable-row:hover {
+  background: rgba(37, 99, 235, 0.06);
+}
+
+.checkbox-inline {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.checkbox-inline input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--primary);
+  margin: 0;
+}
+
+.google-status-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+
+.lock-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 16, 20, 0.96);
+  backdrop-filter: blur(8px);
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+.lock-overlay[hidden] { display: none !important; }
+
+.lock-card {
+  width: 100%;
+  max-width: 380px;
+  background: #161d24;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 26px 22px;
+  text-align: center;
+  color: #f1f5f9;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+}
+.lock-logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  overflow: hidden;
+  margin: 0 auto 12px;
+  background: #000;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.lock-logo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.lock-card h2 { margin: 0 0 6px; font-size: 20px; }
+
+.month-end-preview {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  font-family: Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.5;
+  max-height: 360px;
+  overflow: auto;
+  white-space: pre-wrap;
+  margin: 0;
+}
+
+.guide-lang-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.guide-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.guide-card h4 { margin: 0 0 8px; font-size: 14.5px; }
+.guide-card ol { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+@media (max-width: 768px) {
+  .guide-lang-grid { grid-template-columns: 1fr; }
 }
 
 /* Mobile Fintech Shell Elements (hidden on desktop) */
@@ -1499,7 +1730,8 @@ body.view-only-mode .col-actions-cell {
     flex: 1;
     height: 100%;
     border: none;
-    border-radius: 16px;
+    border-radius: 14px;
+    padding: 4px 2px;
     background: transparent;
     color: #8b98a5;
     display: flex;
@@ -1508,15 +1740,20 @@ body.view-only-mode .col-actions-cell {
     justify-content: center;
     gap: 3px;
     font-family: inherit;
-    font-size: 11px;
+    font-size: 10.5px;
     font-weight: 600;
+    white-space: nowrap;
     cursor: pointer;
   }
-  .mb-nav-item svg { width: 20px; height: 20px; }
+  .mb-nav-item svg { width: 19px; height: 19px; }
   .mb-nav-item.active {
     background: #34d399;
     color: #06281e;
     font-weight: 700;
+  }
+  .mb-nav-item.mb-cashout-nav.active {
+    background: #fb7185;
+    color: #2c070e;
   }
 
   /* View-Only mode hides Dashboard, More & FAB on mobile bottom nav */
@@ -1669,6 +1906,25 @@ body.view-only-mode .col-actions-cell {
     background: rgba(52, 211, 153, 0.12);
     border-color: rgba(52, 211, 153, 0.35);
     color: #34d399;
+  }
+  .badge-hidden-home {
+    background: rgba(251, 191, 36, 0.18);
+    color: #fde68a;
+    border-color: rgba(251, 191, 36, 0.38);
+  }
+  .hide-home-tick-box {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.16);
+    color: #cbd5e1;
+  }
+  .job-detail-meta,
+  .jd-item-row,
+  .job-detail-note {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: rgba(255, 255, 255, 0.1);
+  }
+  .job-detail-meta a {
+    color: #38bdf8;
   }
   .more-c-green { border-left: 4px solid #34d399 !important; }
   .more-c-red { border-left: 4px solid #f87171 !important; }

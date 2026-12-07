@@ -1,0 +1,6 @@
+@echo off
+echo Installing Nexora shortcuts...
+powershell -NoProfile -Command "$ws = New-Object -ComObject WScript.Shell; $desk = [Environment]::GetFolderPath('Desktop'); $start = [Environment]::GetFolderPath('Programs'); foreach ($dir in @($desk, $start)) { $s = $ws.CreateShortcut((Join-Path $dir 'Nexora.lnk')); $s.TargetPath = '%~dp0Nexora.exe'; $s.WorkingDirectory = '%~dp0'; $s.IconLocation = '%~dp0app.ico'; $s.Save() }"
+echo Nexora installed on Desktop and Start Menu! Launching Nexora...
+start "" "%~dp0Nexora.exe"
+pause

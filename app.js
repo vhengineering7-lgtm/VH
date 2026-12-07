@@ -1,4 +1,14 @@
-const STORAGE_KEY = "vh_engineering_data_v1";
+﻿const STORAGE_KEY = "nexora_data_v1";
+
+// MAIN APP SAAS MODE:
+// To make ONE central live link that any new user can sign into with Google:
+// Paste your Firebase Web App config below and set enableMainAppLogin = true
+const DEFAULT_SAAS_CONFIG = {
+  enableMainAppLogin: false,
+  apiKey: "",
+  authDomain: "",
+  databaseURL: ""
+};
 
 const EXPENSE_CATEGORIES = [
   "Materials & Parts",
@@ -223,7 +233,49 @@ const I18N = {
     saveAddSameCustBtn: "Save & + Same Customer",
     invoiceSelectedBtn: "Invoice Selected",
     btnSameCustJob: "+ Job",
-    btnInvoice: "Invoice"
+    btnInvoice: "Invoice",
+    installAppBtn: "Install App",
+    installGuideBtn: "Install Guide (SI / EN)",
+    lockBtn: "Lock App",
+    sendGmailBtn: "Send to Gmail",
+    securityTitle: "Security & Google Login",
+    googleSignInBtn: "Sign in with Google",
+    googleSignOutBtn: "Sign Out",
+    fbApiKeyLabel: "Firebase Web API Key (for Google Login)",
+    fbAuthDomainLabel: "Firebase Auth Domain",
+    useGoogleUidSyncLabel: "Private Cloud Sync per Google Account (/users/UID)",
+    googleLoginReqLabel: "Require Google Sign-In to open app",
+    appPinLabel: "App Lock PIN (4-8 digits, works offline)",
+    enablePinLockLabel: "Enable PIN Lock on Startup",
+    saveSecurityBtn: "Save Security Settings",
+    gmailReportTitle: "Month-End Gmail & PDF Report",
+    gmailReportDesc: "Receive your monthly totals, completed jobs count, pending balance customers list, and PDF report to your Gmail at month-end.",
+    reportGmailLabel: "Your Gmail Address",
+    gmailWebhookLabel: "Auto-Send Apps Script URL (Optional — sends PDF directly)",
+    autoMonthEndLabel: "Notify & prepare report automatically at month-end",
+    saveGmailBtn: "Save Gmail Settings",
+    sendGmailNowBtn: "Send Month Summary + PDF to Gmail",
+    monthEndModalTitle: "Month-End Report & Pending Balances",
+    remindLaterBtn: "Later",
+    installGuideTitle: "Install & Setup Guide (සිංහල / English)",
+    lockSubtitleText: "Enter your PIN or sign in with Google to continue.",
+    unlockBtn: "Unlock",
+    openSetupWizardBtn: "New System Setup Wizard",
+    newKeyBtn: "New Key",
+    setupWizardTitle: "Welcome to Nexora — Create Your New System",
+    setupWizardDesc: "Set up your own separate business system with a unique Sync Key and your own Web/Mobile URL.",
+    wizSyncKeyLabel: "Unique System Key (Auto-Generated)",
+    wizPinLabel: "Optional Security PIN (4-8 digits)",
+    wizDbUrlLabel: "Your New Firebase Realtime Database URL (Optional — for 24/7 Cloud)",
+    wizWebUrlLabel: "Your New Hosted Web App URL (Optional — GitHub Pages / Netlify)",
+    skipSetupBtn: "Skip (Use Offline Now)",
+    startSystemBtn: "Create My System & Start",
+    mbNavCashOut: "Cash Out",
+    jobDetailTitle: "Job Details",
+    hideJobsOnHomeGlobalLabel: "Hide Jobs from Home View (Dashboard & View-Only)",
+    jobHideHomeTickLabel: "Hide this job from Home / View-Only View",
+    hiddenOnHomeTag: "Hidden on Home",
+    addCashOutQuickBtn: "- Cash Out"
   },
   si: {
     brandTagline: "ව්‍යාපාර සහ ගිණුම් පද්ධතිය",
@@ -433,21 +485,64 @@ const I18N = {
     saveAddSameCustBtn: "සුරැක + එම පාරිභෝගිකයාටම",
     invoiceSelectedBtn: "තෝරාගත් ඒවා Invoice කරන්න",
     btnSameCustJob: "+ වැඩක්",
-    btnInvoice: "Invoice"
+    btnInvoice: "Invoice",
+    installAppBtn: "App එක Install කරන්න",
+    installGuideBtn: "Install උපදෙස් (සිංහල / EN)",
+    lockBtn: "App Lock කරන්න",
+    sendGmailBtn: "Gmail වෙත යවන්න",
+    securityTitle: "ආරක්ෂාව සහ Google Login",
+    googleSignInBtn: "Google වලින් Log වන්න",
+    googleSignOutBtn: "Log Out වන්න",
+    fbApiKeyLabel: "Firebase Web API Key (Google Login සඳහා)",
+    fbAuthDomainLabel: "Firebase Auth Domain",
+    useGoogleUidSyncLabel: "Google ගිණුමට වෙනම Private Cloud Sync (/users/UID)",
+    googleLoginReqLabel: "App එක open කිරීමට Google Login අනිවාර්ය කරන්න",
+    appPinLabel: "App Lock PIN අංකය (අංක 4-8, Offline වැඩ)",
+    enablePinLockLabel: "ආරම්භයේදී PIN Lock ක්‍රියාත්මක කරන්න",
+    saveSecurityBtn: "ආරක්ෂක සැකසුම් සුරකින්න",
+    gmailReportTitle: "මාස අවසාන Gmail සහ PDF වාර්තාව",
+    gmailReportDesc: "මාසය අවසානයේදී මුළු එකතුව, අවසන් කළ වැඩ ගණන, මුදල් දෙන්න තියෙන අයගේ විස්තර සහ PDF වාර්තාව Gmail වෙත ලබාගන්න.",
+    reportGmailLabel: "ඔබේ Gmail ලිපිනය",
+    gmailWebhookLabel: "Auto-Send Apps Script URL (අත්‍යවශ්‍ය නොවේ — PDF කෙලින්ම යවයි)",
+    autoMonthEndLabel: "මාස අවසානයේදී ඉබේම වාර්තාව සූදානම් කර දන්වන්න",
+    saveGmailBtn: "Gmail සැකසුම් සුරකින්න",
+    sendGmailNowBtn: "මාසික විස්තර + PDF Gmail වෙත යවන්න",
+    monthEndModalTitle: "මාස අවසාන වාර්තාව සහ අයවීමට ඇති මුදල්",
+    remindLaterBtn: "පසුව",
+    installGuideTitle: "Install සහ Setup උපදෙස් (සිංහල / English)",
+    lockSubtitleText: "ඉදිරියට යාමට PIN අංකය හෝ Google Login භාවිතා කරන්න.",
+    unlockBtn: "Unlock කරන්න",
+    openSetupWizardBtn: "අලුත් System Setup Wizard",
+    newKeyBtn: "අලුත් Key",
+    setupWizardTitle: "Nexora වෙත සාදරයෙන් පිළිගනිමු — අලුත් System එක හදන්න",
+    setupWizardDesc: "ඔබේ ව්‍යාපාරයටම වෙනම අලුත් Sync Key එකක් සහ ඔබේම Web/Mobile URL එකක් එක්ක අලුත් system එකක් හදාගන්න.",
+    wizSyncKeyLabel: "ඔබේ ව්‍යාපාරයටම වෙනම Key එක (Auto)",
+    wizPinLabel: "ආරක්ෂක PIN අංකය (අවශ්‍ය නම් පමණක්, අංක 4-8)",
+    wizDbUrlLabel: "ඔබේ අලුත් Firebase Database URL එක (24/7 Cloud සඳහා — optional)",
+    wizWebUrlLabel: "ඔබේ අලුත් Hosted Web URL එක (GitHub Pages / Netlify — optional)",
+    skipSetupBtn: "පසුව හදන්න (Offline Use)",
+    startSystemBtn: "මගේ System එක හදා ආරම්භ කරන්න",
+    mbNavCashOut: "Cash Out",
+    jobDetailTitle: "වැඩේ සම්පූර්ණ විස්තර",
+    hideJobsOnHomeGlobalLabel: "මුළු App එකේම Jobs, Home View එකේ නොපෙන්වන්න",
+    jobHideHomeTickLabel: "මෙම Job එක Home / View-Only එකේ නොපෙන්වන්න",
+    hiddenOnHomeTag: "Home සැඟවී ඇත",
+    addCashOutQuickBtn: "- Cash Out"
   }
 };
 
 function getDefaultData() {
   return {
     settings: {
-      appName: "My Biz Manager",
-      companyName: "My Business",
-      tagline: "Sales, Services & Accounts",
+      appName: "Nexora",
+      companyName: "Nexora",
+      tagline: "Business & Accounts",
       address: "Sri Lanka",
       phone: "",
       currency: "Rs.",
       bankDetails: "",
-      lang: "en"
+      lang: "en",
+      hideJobsOnHome: false
     },
     jobs: [],
     income: [],
@@ -457,7 +552,7 @@ function getDefaultData() {
   };
 }
 
-const CLOUD_CONFIG_KEY = "vh_cloud_config_v1";
+const CLOUD_CONFIG_KEY = "nexora_cloud_config_v1";
 
 let state = loadState();
 let cloudConfig = loadCloudConfig();
@@ -514,20 +609,27 @@ function loadState() {
   }
 }
 
+const SETUP_DONE_KEY = "nexora_setup_done_v1";
+
+function generateUniqueSyncKey() {
+  return `nexora-${Math.random().toString(36).slice(2, 8)}`;
+}
+
 function loadCloudConfig() {
+  const defaultDb = DEFAULT_SAAS_CONFIG.enableMainAppLogin ? (DEFAULT_SAAS_CONFIG.databaseURL || "").trim().replace(/\/+$/, "") : "";
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-    if (!raw) return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
+    if (!raw) return { dbUrl: defaultDb, channel: generateUniqueSyncKey(), auth: "", webUrl: "", viewOnly: false };
     const p = JSON.parse(raw);
     return {
-      dbUrl: (p.dbUrl || "").replace(/\/+$/, ""),
-      channel: (p.channel || "vh-engineering").replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
+      dbUrl: (p.dbUrl || defaultDb).replace(/\/+$/, ""),
+      channel: (p.channel || "").replace(/[^a-zA-Z0-9_-]/g, "") || generateUniqueSyncKey(),
       auth: p.auth || "",
       webUrl: (p.webUrl || "").trim(),
       viewOnly: Boolean(p.viewOnly)
     };
   } catch {
-    return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
+    return { dbUrl: defaultDb, channel: generateUniqueSyncKey(), auth: "", webUrl: "", viewOnly: false };
   }
 }
 
@@ -537,20 +639,26 @@ function isViewOnly() {
 
 function applyViewOnlyMode() {
   const vo = isViewOnly();
+  const hideAllJobs = Boolean(state.settings && state.settings.hideJobsOnHome);
   document.body.classList.toggle("view-only-mode", vo);
+  document.body.classList.toggle("view-hide-jobs", vo && hideAllJobs);
   const syncNote = document.getElementById("syncStatusNote");
   if (vo && syncNote) {
     syncNote.textContent = "View-Only Live";
   }
-  if (vo && activeTab !== "jobs" && activeTab !== "home") {
-    switchTab("jobs");
+  if (vo) {
+    if (hideAllJobs && activeTab !== "home") {
+      switchTab("home");
+    } else if (!hideAllJobs && activeTab !== "jobs" && activeTab !== "home") {
+      switchTab("jobs");
+    }
   }
 }
 
 function saveCloudConfig(cfg) {
   cloudConfig = {
     dbUrl: (cfg.dbUrl || "").trim().replace(/\/+$/, ""),
-    channel: (cfg.channel || "vh-engineering").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
+    channel: (cfg.channel || "").trim().replace(/[^a-zA-Z0-9_-]/g, "") || generateUniqueSyncKey(),
     auth: (cfg.auth || "").trim(),
     webUrl: (cfg.webUrl || "").trim(),
     viewOnly: Boolean(cfg.viewOnly)
@@ -588,8 +696,308 @@ function parseCloudHashFromUrl() {
 
 function getCloudEndpoint() {
   if (!cloudConfig || !cloudConfig.dbUrl) return "";
-  const base = `${cloudConfig.dbUrl}/vh_sync/${cloudConfig.channel}.json`;
-  return cloudConfig.auth ? `${base}?auth=${encodeURIComponent(cloudConfig.auth)}` : base;
+  if (securityConfig && securityConfig.useGoogleUidSync && googleUser && googleUser.uid && !isViewOnly()) {
+    const base = `${cloudConfig.dbUrl}/users/${googleUser.uid}/nexora.json`;
+    return googleIdToken ? `${base}?auth=${encodeURIComponent(googleIdToken)}` : base;
+  }
+  const base = `${cloudConfig.dbUrl}/nexora_sync/${cloudConfig.channel}.json`;
+  const token = googleIdToken || cloudConfig.auth;
+  return token ? `${base}?auth=${encodeURIComponent(token)}` : base;
+}
+
+function fillNewSyncKey() {
+  const el = document.getElementById("cloudChannel");
+  if (el) el.value = generateUniqueSyncKey();
+}
+
+function openSetupWizardModal(force = false) {
+  if (isViewOnly()) return;
+  const wiz = document.getElementById("setupWizardModal");
+  if (!wiz) return;
+  document.getElementById("wizCompanyName").value = state.settings.companyName && state.settings.companyName !== "Nexora" ? state.settings.companyName : "";
+  document.getElementById("wizTagline").value = state.settings.tagline || "Business & Accounts";
+  document.getElementById("wizPhone").value = state.settings.phone || "";
+  document.getElementById("wizCurrency").value = state.settings.currency || "Rs.";
+  document.getElementById("wizSyncKey").value = (force || !cloudConfig.channel || cloudConfig.channel === "my-company") ? generateUniqueSyncKey() : cloudConfig.channel;
+  document.getElementById("wizDbUrl").value = cloudConfig.dbUrl || "";
+  document.getElementById("wizWebUrl").value = cloudConfig.webUrl || (location.protocol.startsWith("https") ? `${location.origin}${location.pathname}` : "");
+  document.getElementById("wizPin").value = "";
+  wiz.hidden = false;
+}
+
+function skipSetupWizard() {
+  localStorage.setItem(SETUP_DONE_KEY, "1");
+  closeModal("setupWizardModal");
+}
+
+function maybeShowFirstTimeWizard() {
+  if (isViewOnly() || appLocked) return;
+  if (localStorage.getItem(SETUP_DONE_KEY)) return;
+  if (cloudConfig && cloudConfig.dbUrl) {
+    localStorage.setItem(SETUP_DONE_KEY, "1");
+    return;
+  }
+  if (state.jobs.length > 0 || state.income.length > 0 || state.expenses.length > 0) {
+    localStorage.setItem(SETUP_DONE_KEY, "1");
+    return;
+  }
+  openSetupWizardModal(false);
+}
+
+const SECURITY_CONFIG_KEY = "nexora_security_v1";
+const GMAIL_CONFIG_KEY = "nexora_gmail_v1";
+
+let securityConfig = loadSecurityConfig();
+let gmailConfig = loadGmailConfig();
+let googleUser = null;
+let googleIdToken = "";
+let firebaseAppInitialized = false;
+let deferredInstallPrompt = null;
+let appLocked = false;
+let monthEndTargetMonth = "";
+
+function simpleHashStr(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return "h_" + (h >>> 0).toString(16);
+}
+
+function loadSecurityConfig() {
+  const saasOn = Boolean(DEFAULT_SAAS_CONFIG.enableMainAppLogin && DEFAULT_SAAS_CONFIG.apiKey && DEFAULT_SAAS_CONFIG.authDomain);
+  try {
+    const raw = localStorage.getItem(SECURITY_CONFIG_KEY);
+    if (!raw) {
+      return {
+        apiKey: saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "",
+        authDomain: saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "",
+        useGoogleUidSync: saasOn,
+        googleLoginRequired: saasOn,
+        pinEnabled: false,
+        pinHash: ""
+      };
+    }
+    const p = JSON.parse(raw);
+    return {
+      apiKey: (p.apiKey || (saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "")).trim(),
+      authDomain: (p.authDomain || (saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "")).trim(),
+      useGoogleUidSync: saasOn ? true : Boolean(p.useGoogleUidSync),
+      googleLoginRequired: saasOn ? true : Boolean(p.googleLoginRequired),
+      pinEnabled: Boolean(p.pinEnabled),
+      pinHash: p.pinHash || ""
+    };
+  } catch {
+    return {
+      apiKey: saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "",
+      authDomain: saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "",
+      useGoogleUidSync: saasOn,
+      googleLoginRequired: saasOn,
+      pinEnabled: false,
+      pinHash: ""
+    };
+  }
+}
+
+function saveSecurityConfig(cfg) {
+  securityConfig = { ...securityConfig, ...cfg };
+  localStorage.setItem(SECURITY_CONFIG_KEY, JSON.stringify(securityConfig));
+}
+
+function loadGmailConfig() {
+  try {
+    const raw = localStorage.getItem(GMAIL_CONFIG_KEY);
+    if (!raw) return { email: "", webhookUrl: "", autoPrompt: true, lastSentMonth: "" };
+    const p = JSON.parse(raw);
+    return {
+      email: (p.email || "").trim(),
+      webhookUrl: (p.webhookUrl || "").trim(),
+      autoPrompt: p.autoPrompt !== false,
+      lastSentMonth: p.lastSentMonth || ""
+    };
+  } catch {
+    return { email: "", webhookUrl: "", autoPrompt: true, lastSentMonth: "" };
+  }
+}
+
+function saveGmailConfig(cfg) {
+  gmailConfig = { ...gmailConfig, ...cfg };
+  localStorage.setItem(GMAIL_CONFIG_KEY, JSON.stringify(gmailConfig));
+}
+
+function initFirebaseGoogleAuth() {
+  if (typeof firebase === "undefined" || !securityConfig.apiKey || !securityConfig.authDomain) {
+    renderGoogleAuthStatus();
+    return;
+  }
+  try {
+    if (!firebaseAppInitialized) {
+      if (!firebase.apps.length) {
+        firebase.initializeApp({
+          apiKey: securityConfig.apiKey,
+          authDomain: securityConfig.authDomain,
+          databaseURL: cloudConfig.dbUrl || undefined
+        });
+      }
+      firebaseAppInitialized = true;
+      firebase.auth().onAuthStateChanged(async (user) => {
+        googleUser = user || null;
+        googleIdToken = user ? await user.getIdToken().catch(() => "") : "";
+        if (user && securityConfig.useGoogleUidSync) {
+          const prevUid = localStorage.getItem("nexora_last_uid_v1") || "";
+          if (prevUid && prevUid !== user.uid) {
+            state = getDefaultData();
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(SETUP_DONE_KEY);
+            renderAll();
+          }
+          localStorage.setItem("nexora_last_uid_v1", user.uid);
+        }
+        if (user && user.email && !gmailConfig.email) {
+          saveGmailConfig({ email: user.email });
+          renderSettingsForm();
+        }
+        renderGoogleAuthStatus();
+        evaluateSecurityLock();
+        if (user && cloudConfig && cloudConfig.dbUrl) {
+          await pullFromCloud(false);
+          connectCloudSse();
+          setTimeout(maybeShowFirstTimeWizard, 300);
+        }
+      });
+    }
+  } catch {
+    renderGoogleAuthStatus();
+  }
+}
+
+function renderGoogleAuthStatus() {
+  const box = document.getElementById("googleAccountStatusBox");
+  const inBtn = document.getElementById("googleSignInBtn");
+  const outBtn = document.getElementById("googleSignOutBtn");
+  if (!box) return;
+  if (googleUser) {
+    box.innerHTML = `<strong>Signed in:</strong> ${escapeHtml(googleUser.displayName || "")} (${escapeHtml(googleUser.email || "")})`;
+    if (inBtn) inBtn.hidden = true;
+    if (outBtn) outBtn.hidden = false;
+  } else if (securityConfig.apiKey && securityConfig.authDomain) {
+    box.innerHTML = `<span class="text-muted">Google Login ready. Click <strong>Sign in with Google</strong>.</span>`;
+    if (inBtn) inBtn.hidden = false;
+    if (outBtn) outBtn.hidden = true;
+  } else {
+    box.innerHTML = `<span class="text-muted">To enable Google Sign-In, paste your Firebase Web API Key &amp; Auth Domain below (PIN Lock works offline without Firebase).</span>`;
+    if (inBtn) inBtn.hidden = false;
+    if (outBtn) outBtn.hidden = true;
+  }
+}
+
+async function signInWithGoogle() {
+  if (!securityConfig.apiKey || !securityConfig.authDomain) {
+    showToast("Enter Firebase Web API Key & Auth Domain in Settings first.");
+    return;
+  }
+  initFirebaseGoogleAuth();
+  if (typeof firebase === "undefined") {
+    showToast("Internet connection required for Google Sign-In.");
+    return;
+  }
+  try {
+    const provider = new firebase.auth.GoogleAuthProvider();
+    await firebase.auth().signInWithPopup(provider);
+    showToast("Signed in with Google!");
+  } catch (err) {
+    try {
+      const provider = new firebase.auth.GoogleAuthProvider();
+      await firebase.auth().signInWithRedirect(provider);
+    } catch {
+      const msgEl = document.getElementById("lockErrorMsg");
+      if (msgEl) {
+        msgEl.textContent = (err && err.message) || "Google Sign-In failed.";
+        msgEl.hidden = false;
+      }
+      showToast("Google Sign-In failed.");
+    }
+  }
+}
+
+async function signOutGoogle() {
+  if (typeof firebase !== "undefined" && firebase.apps && firebase.apps.length) {
+    try { await firebase.auth().signOut(); } catch {}
+  }
+  googleUser = null;
+  googleIdToken = "";
+  if (securityConfig.useGoogleUidSync) {
+    state = getDefaultData();
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(SETUP_DONE_KEY);
+    renderAll();
+  }
+  renderGoogleAuthStatus();
+  evaluateSecurityLock();
+  showToast("Signed out.");
+}
+
+function evaluateSecurityLock(forceLock = false) {
+  const overlay = document.getElementById("securityLockOverlay");
+  if (!overlay) return;
+  if (isViewOnly()) {
+    overlay.hidden = true;
+    appLocked = false;
+    return;
+  }
+  const needsPin = Boolean(securityConfig.pinEnabled && securityConfig.pinHash);
+  const needsGoogle = Boolean(securityConfig.googleLoginRequired && securityConfig.apiKey && securityConfig.authDomain && !googleUser);
+  if (forceLock && (needsPin || (securityConfig.apiKey && securityConfig.authDomain))) {
+    appLocked = true;
+  } else if (needsPin || needsGoogle) {
+    appLocked = true;
+  }
+
+  if (!appLocked || (!needsPin && !needsGoogle && !forceLock)) {
+    overlay.hidden = true;
+    return;
+  }
+
+  document.getElementById("lockCompanyTitle").textContent = state.settings.companyName || "Nexora";
+  document.getElementById("lockPinSection").hidden = !needsPin;
+  document.getElementById("lockGoogleSection").hidden = !(securityConfig.apiKey && securityConfig.authDomain && !googleUser);
+  document.getElementById("lockErrorMsg").hidden = true;
+  overlay.hidden = false;
+}
+
+function unlockWithPin() {
+  const inp = document.getElementById("unlockPinInput");
+  const err = document.getElementById("lockErrorMsg");
+  const entered = (inp && inp.value) || "";
+  if (simpleHashStr(entered) === securityConfig.pinHash) {
+    if (securityConfig.googleLoginRequired && securityConfig.apiKey && securityConfig.authDomain && !googleUser) {
+      if (err) {
+        err.textContent = "PIN verified — please also Sign in with Google.";
+        err.hidden = false;
+      }
+      return;
+    }
+    appLocked = false;
+    if (inp) inp.value = "";
+    document.getElementById("securityLockOverlay").hidden = true;
+    if (err) err.hidden = true;
+  } else if (err) {
+    err.textContent = "Incorrect PIN.";
+    err.hidden = false;
+  }
+}
+
+function lockAppNow() {
+  if (isViewOnly()) return;
+  const hasPin = Boolean(securityConfig.pinEnabled && securityConfig.pinHash);
+  const hasGoogle = Boolean(securityConfig.apiKey && securityConfig.authDomain);
+  if (!hasPin && !hasGoogle) {
+    switchTab("settings");
+    showToast("Set a PIN or Google Login in Settings first.");
+    return;
+  }
+  evaluateSecurityLock(true);
 }
 
 function updateLiveBadge() {
@@ -898,16 +1306,36 @@ function applyLanguage() {
   }
 }
 
+function openMobileHomeDepositView() {
+  const tf = document.getElementById("homeTypeFilter");
+  if (tf) tf.value = "all";
+  switchTab("home");
+}
+
+function openMobileCashOutView() {
+  const tf = document.getElementById("homeTypeFilter");
+  if (tf) tf.value = "cashout";
+  switchTab("home");
+}
+
 function switchTab(tabName) {
-  if (isViewOnly() && tabName !== "jobs" && tabName !== "home") {
-    tabName = "jobs";
+  const hideAllJobs = Boolean(state.settings && state.settings.hideJobsOnHome);
+  if (isViewOnly()) {
+    if (hideAllJobs) tabName = "home";
+    else if (tabName !== "jobs" && tabName !== "home") tabName = "jobs";
   }
   activeTab = tabName;
   document.querySelectorAll(".nav-item").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.tab === tabName);
   });
+  const homeTypeVal = (document.getElementById("homeTypeFilter") || {}).value || "all";
   document.querySelectorAll(".mb-nav-item[data-tab]").forEach((btn) => {
-    btn.classList.toggle("active", btn.dataset.tab === tabName);
+    if (tabName === "home") {
+      const isCashOutView = homeTypeVal === "cashout";
+      btn.classList.toggle("active", btn.dataset.tab === (isCashOutView ? "cashout" : "home"));
+    } else {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    }
   });
   document.querySelectorAll(".tab-panel").forEach((panel) => {
     panel.classList.toggle("active", panel.id === `tab-${tabName}`);
@@ -941,16 +1369,48 @@ function toggleTodayJobsFilter() {
   renderJobsTable();
 }
 
+function toggleJobStatus(jobId) {
+  if (isViewOnly()) return;
+  const job = state.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  const nextStatus = job.status === "Completed" ? "Pending" : "Completed";
+  state.jobs = state.jobs.map((j) => (j.id === jobId ? { ...j, status: nextStatus } : j));
+  saveState();
+  renderAll();
+  showToast(tEnum(nextStatus));
+}
+
+function renderJobStatusControl(job, viewOnly) {
+  const statusBadge =
+    job.status === "Completed" ? "badge-completed" : job.status === "In Progress" ? "badge-progress" : "badge-pending";
+  const label = escapeHtml(tEnum(job.status));
+  if (viewOnly) {
+    return `<span class="badge ${statusBadge}">${label}</span>`;
+  }
+  return `<button type="button" class="badge badge-btn ${statusBadge}" onclick="event.stopPropagation(); toggleJobStatus('${job.id}');" title="Click to toggle Completed">${label}</button>`;
+}
+
+function isJobHiddenFromHome(job) {
+  return Boolean((state.settings && state.settings.hideJobsOnHome) || (job && job.hideFromHome));
+}
+
 function renderTodayJobs() {
+  const cardEl = document.getElementById("todayJobsCard");
   const listEl = document.getElementById("todayJobsList");
   const dateEl = document.getElementById("todayJobsDateBadge");
   const countEl = document.getElementById("todayJobsCountBadge");
   if (!listEl) return;
 
+  if (state.settings && state.settings.hideJobsOnHome) {
+    if (cardEl) cardEl.hidden = true;
+    return;
+  }
+  if (cardEl) cardEl.hidden = false;
+
   const today = getTodayStr();
   if (dateEl) dateEl.textContent = today;
 
-  const todayJobs = state.jobs.filter((j) => j.date === today);
+  const todayJobs = state.jobs.filter((j) => j.date === today && !j.hideFromHome);
   if (countEl) countEl.textContent = `${todayJobs.length} ${t("repJobsCount")}`;
 
   if (todayJobs.length === 0) {
@@ -965,15 +1425,13 @@ function renderTodayJobs() {
       const paid = getJobPaidTotal(j.id);
       const balance = Math.max(0, price - paid);
       const isPaid = price > 0 && balance === 0;
-      const statusBadge =
-        j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
 
       return `
-        <div class="today-job-row">
+        <div class="today-job-row clickable-card" onclick="openJobDetailModal('${j.id}')">
           <div class="today-job-main">
             <div class="today-job-title-line">
               <strong>${escapeHtml(j.title)}</strong>
-              <span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span>
+              ${renderJobStatusControl(j, viewOnly)}
               ${isPaid ? `<span class="badge badge-paid-tick">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
             </div>
             <div class="today-job-meta">
@@ -989,8 +1447,8 @@ function renderTodayJobs() {
             </div>
             ${viewOnly ? "" : `
             <div class="today-job-actions">
-              <button type="button" class="btn btn-sm btn-success" onclick="openIncomeModalForJob('${j.id}')">+ ${escapeHtml(t("btnPay"))}</button>
-              <button type="button" class="btn btn-sm btn-ghost" onclick="openJobModal('${j.id}')">${escapeHtml(t("btnEdit"))}</button>
+              <button type="button" class="btn btn-sm btn-success" onclick="event.stopPropagation(); openIncomeModalForJob('${j.id}');">+ ${escapeHtml(t("btnPay"))}</button>
+              <button type="button" class="btn btn-sm btn-ghost" onclick="event.stopPropagation(); openJobModal('${j.id}');">${escapeHtml(t("btnEdit"))}</button>
             </div>`}
           </div>
         </div>
@@ -1019,9 +1477,9 @@ function renderAll() {
 }
 
 function renderBrand() {
-  const companyName = state.settings.companyName || "My Business";
-  const appName = state.settings.appName || "My Biz Manager";
-  document.title = `${companyName} — ${appName}`;
+  const companyName = state.settings.companyName || "Nexora";
+  const appName = state.settings.appName || "Nexora";
+  document.title = companyName === appName ? appName : `${companyName} — ${appName}`;
   document.getElementById("sidebarCompanyName").textContent = companyName;
   const mbTitle = document.getElementById("mobileCompanyTitle");
   if (mbTitle) mbTitle.textContent = companyName;
@@ -1072,7 +1530,7 @@ function renderDashboard() {
     const totalOutflow = expenseTotal + homeTotal;
     const periodText = formatMonthLabel(selectedMonth);
     mbDashEl.innerHTML = `
-      <div class="mb-hero-card">
+      <div class="mb-hero-card clickable-card" onclick="switchTab('report')">
         <div class="mb-card-top">
           <span class="mb-muted">${escapeHtml(t("mbNetCashFlow"))}</span>
           <span class="mb-pill ${remainingCash >= 0 ? "mb-pill-green" : "mb-pill-red"}">${remainingCash >= 0 ? "↗" : "↘"} ${escapeHtml(periodText)}</span>
@@ -1112,6 +1570,7 @@ function renderDashboard() {
         </div>
       </div>
 
+      ${state.settings && state.settings.hideJobsOnHome ? "" : `
       <div class="mb-projects-card" onclick="switchTab('jobs')">
         <div class="mb-card-top">
           <div class="mb-proj-title">
@@ -1126,12 +1585,15 @@ function renderDashboard() {
           <span class="mb-pill mb-pill-green">${activeJobsCount} ${escapeHtml(t("mbActive"))}</span>
           <span class="mb-muted">${jobs.length} ${escapeHtml(t("repJobsCount"))}</span>
         </div>
-      </div>
+      </div>`}
 
-      <div class="mb-home-card" onclick="switchTab('home')">
+      <div class="mb-home-card" onclick="openMobileHomeDepositView()">
         <div class="mb-card-top">
           <strong>${escapeHtml(t("navHomeDeposit"))}</strong>
-          <span class="mb-see-all">${escapeHtml(t("mbSeeAll"))} &rsaquo;</span>
+          <div style="display:flex; align-items:center; gap:8px;">
+            ${isViewOnly() ? "" : `<button type="button" class="mb-pill mb-pill-red" style="border:none; cursor:pointer;" onclick="event.stopPropagation(); openHomeModal(null, 'cashout');">${escapeHtml(t("addCashOutQuickBtn"))}</button>`}
+            <span class="mb-see-all">${escapeHtml(t("mbSeeAll"))} &rsaquo;</span>
+          </div>
         </div>
         <div class="mb-home-row">
           <div>
@@ -1140,7 +1602,7 @@ function renderDashboard() {
           </div>
           <div class="mb-home-splits">
             <div class="mb-text-green">+${formatMoney(homeTotals.depositTotal)}</div>
-            <div class="mb-text-red">-${formatMoney(homeTotals.cashOutTotal)}</div>
+            <div class="mb-text-red" onclick="event.stopPropagation(); openMobileCashOutView();">${formatMoney(homeTotals.cashOutTotal)} &rsaquo;</div>
           </div>
         </div>
       </div>
@@ -1149,19 +1611,19 @@ function renderDashboard() {
 
   const maxBar = Math.max(jobsTotal, incomeTotal, expenseTotal, homeTotal, 1);
   document.getElementById("cashflowBars").innerHTML = `
-    <div class="bar-row">
+    <div class="bar-row clickable-row" onclick="switchTab('jobs')">
       <div class="bar-meta"><span>${escapeHtml(t("kpiJobsValue"))}</span><span>${formatMoney(jobsTotal)}</span></div>
       <div class="bar-track"><div class="bar-fill fill-jobs" style="width:${(jobsTotal / maxBar) * 100}%"></div></div>
     </div>
-    <div class="bar-row">
+    <div class="bar-row clickable-row" onclick="switchTab('income')">
       <div class="bar-meta"><span>${escapeHtml(t("kpiIncome"))}</span><span>${formatMoney(incomeTotal)}</span></div>
       <div class="bar-track"><div class="bar-fill fill-income" style="width:${(incomeTotal / maxBar) * 100}%"></div></div>
     </div>
-    <div class="bar-row">
+    <div class="bar-row clickable-row" onclick="switchTab('expenses')">
       <div class="bar-meta"><span>${escapeHtml(t("kpiExpenses"))}</span><span>${formatMoney(expenseTotal)}</span></div>
       <div class="bar-track"><div class="bar-fill fill-expense" style="width:${(expenseTotal / maxBar) * 100}%"></div></div>
     </div>
-    <div class="bar-row">
+    <div class="bar-row clickable-row" onclick="switchTab('home')">
       <div class="bar-meta"><span>${escapeHtml(t("kpiHomeDeposit"))}</span><span>${formatMoney(homeTotal)}</span></div>
       <div class="bar-track"><div class="bar-fill fill-home" style="width:${(homeTotal / maxBar) * 100}%"></div></div>
     </div>
@@ -1191,10 +1653,11 @@ function renderDashboard() {
   }
 
   const combined = [
-    ...jobs.map((j) => ({ date: j.date, type: tEnum("Job"), badge: "badge-job", desc: j.title, party: j.customer || "-", amount: Number(j.price) || 0, cls: "" })),
-    ...income.map((i) => ({ date: i.date, type: tEnum("Received"), badge: "badge-income", desc: i.description, party: i.customer || "-", amount: Number(i.amount) || 0, cls: "text-positive" })),
-    ...expenses.map((e) => ({ date: e.date, type: tEnum("Expense"), badge: "badge-expense", desc: e.description, party: tEnum(e.category || "Other"), amount: Number(e.amount) || 0, cls: "text-negative" })),
+    ...jobs.map((j) => ({ tab: "jobs", date: j.date, type: tEnum("Job"), badge: "badge-job", desc: j.title, party: j.customer || "-", amount: Number(j.price) || 0, cls: "" })),
+    ...income.map((i) => ({ tab: "income", date: i.date, type: tEnum("Received"), badge: "badge-income", desc: i.description, party: i.customer || "-", amount: Number(i.amount) || 0, cls: "text-positive" })),
+    ...expenses.map((e) => ({ tab: "expenses", date: e.date, type: tEnum("Expense"), badge: "badge-expense", desc: e.description, party: tEnum(e.category || "Other"), amount: Number(e.amount) || 0, cls: "text-negative" })),
     ...homeDeposits.map((h) => ({
+      tab: "home",
       date: h.date,
       type: tEnum(h.entryType === "cashout" ? "Home Cash Out" : "Home Deposit"),
       badge: h.entryType === "cashout" ? "badge-expense" : "badge-home",
@@ -1214,7 +1677,7 @@ function renderDashboard() {
     actBody.innerHTML = combined
       .map(
         (r) => `
-        <tr>
+        <tr class="clickable-row" onclick="switchTab('${r.tab}')">
           <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(r.date)}</td>
           <td data-label="${escapeHtml(t("colType"))}"><span class="badge ${r.badge}">${escapeHtml(r.type)}</span></td>
           <td data-label="${escapeHtml(t("colDescription"))}">${escapeHtml(r.desc)}</td>
@@ -1231,7 +1694,9 @@ function renderJobsTable() {
   const q = (document.getElementById("jobSearch").value || "").trim().toLowerCase();
   const statusFilter = document.getElementById("jobStatusFilter").value;
 
+  const viewOnly = isViewOnly();
   const rows = state.jobs
+    .filter((j) => !(viewOnly && isJobHiddenFromHome(j)))
     .filter((j) => (jobTodayOnly ? j.date === getTodayStr() : matchesMonth(j.date)))
     .filter((j) => (statusFilter === "all" ? true : j.status === statusFilter))
     .filter((j) => {
@@ -1246,7 +1711,6 @@ function renderJobsTable() {
 
   const tbody = document.getElementById("jobsTableBody");
   const tfoot = document.getElementById("jobsTableFoot");
-  const viewOnly = isViewOnly();
   const visibleIds = new Set(rows.map((r) => r.id));
   selectedJobIds.forEach((id) => {
     if (!visibleIds.has(id)) selectedJobIds.delete(id);
@@ -1270,16 +1734,14 @@ function renderJobsTable() {
       totalPaid += paid;
       totalBalance += balance;
 
-      const statusBadge =
-        j.status === "Completed" ? "badge-completed" : j.status === "In Progress" ? "badge-progress" : "badge-pending";
       const isPaid = price > 0 && balance === 0;
       const isChecked = selectedJobIds.has(j.id);
       const itemsCount = Array.isArray(j.items) ? j.items.length : 0;
 
       return `
-        <tr>
+        <tr class="clickable-row" onclick="openJobDetailModal('${j.id}')">
           ${viewOnly ? "" : `
-          <td class="col-actions-cell" data-label="Select">
+          <td class="col-actions-cell" data-label="Select" onclick="event.stopPropagation()">
             <input type="checkbox" class="job-row-check" ${isChecked ? "checked" : ""} onchange="toggleJobSelection('${j.id}', this.checked)" />
           </td>`}
           <td data-label="${escapeHtml(t("colDate"))}">${escapeHtml(j.date)}</td>
@@ -1287,6 +1749,7 @@ function renderJobsTable() {
             <div>
               <strong>${escapeHtml(j.title)}</strong>
               ${isPaid ? `<span class="badge badge-paid-tick" style="margin-left:6px;">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
+              ${!viewOnly && j.hideFromHome ? `<span class="badge badge-hidden-home" style="margin-left:6px;">${escapeHtml(t("hiddenOnHomeTag"))}</span>` : ""}
               ${itemsCount > 0 ? `<div class="text-muted">${itemsCount} items/parts</div>` : ""}
               ${j.notes ? `<div class="text-muted">${escapeHtml(j.notes)}</div>` : ""}
             </div>
@@ -1297,12 +1760,12 @@ function renderJobsTable() {
               ${j.phone ? `<div class="text-muted">${escapeHtml(j.phone)}</div>` : ""}
             </div>
           </td>
-          <td data-label="${escapeHtml(t("colStatus"))}"><span class="badge ${statusBadge}">${escapeHtml(tEnum(j.status))}</span></td>
+          <td data-label="${escapeHtml(t("colStatus"))}">${renderJobStatusControl(j, viewOnly)}</td>
           <td data-label="${escapeHtml(t("colJobPrice"))}" class="text-right">${formatMoney(price)}</td>
           <td data-label="${escapeHtml(t("colPaid"))}" class="text-right text-positive">${formatMoney(paid)}</td>
           <td data-label="${escapeHtml(t("colBalance"))}" class="text-right ${balance > 0 ? "text-negative" : ""}">${formatMoney(balance)}</td>
           ${viewOnly ? "" : `
-          <td class="text-right col-actions-cell">
+          <td class="text-right col-actions-cell" onclick="event.stopPropagation()">
             <div class="row-actions">
               <button type="button" class="btn btn-sm btn-success" onclick="openIncomeModalForJob('${j.id}')">+ ${escapeHtml(t("btnPay"))}</button>
               <button type="button" class="btn btn-sm btn-accent" onclick="openJobModalForCustomer('${j.id}')">${escapeHtml(t("btnSameCustJob"))}</button>
@@ -1652,7 +2115,7 @@ function renderDocPreview(docId) {
   document.getElementById("printableDoc").innerHTML = `
     <div class="report-head">
       <div class="report-company">
-        <h1>${escapeHtml(state.settings.companyName || "VH Engineering")}</h1>
+        <h1>${escapeHtml(state.settings.companyName || "Nexora")}</h1>
         ${state.settings.tagline ? `<p>${escapeHtml(state.settings.tagline)}</p>` : ""}
         ${state.settings.address ? `<p>${escapeHtml(state.settings.address)}</p>` : ""}
         ${state.settings.phone ? `<p>${escapeHtml(t("customerPhone"))}: ${escapeHtml(state.settings.phone)}</p>` : ""}
@@ -1726,7 +2189,7 @@ function renderDocPreview(docId) {
 
     <div class="report-signatures">
       <div class="sig-line">${escapeHtml(t("docCustSig"))}</div>
-      <div class="sig-line">${escapeHtml(t("docAuthSig"))} — ${escapeHtml(state.settings.companyName || "VH Engineering")}</div>
+      <div class="sig-line">${escapeHtml(t("docAuthSig"))} — ${escapeHtml(state.settings.companyName || "Nexora")}</div>
     </div>
   `;
 
@@ -1862,7 +2325,7 @@ function renderReport() {
   document.getElementById("printableReport").innerHTML = `
     <div class="report-head">
       <div class="report-company">
-        <h1>${escapeHtml(state.settings.companyName || "VH Engineering")}</h1>
+        <h1>${escapeHtml(state.settings.companyName || "Nexora")}</h1>
         <p>${escapeHtml(state.settings.tagline || "")}</p>
         ${state.settings.address ? `<p>${escapeHtml(state.settings.address)}</p>` : ""}
         ${state.settings.phone ? `<p>${escapeHtml(t("customerPhone"))}: ${escapeHtml(state.settings.phone)}</p>` : ""}
@@ -1995,20 +2458,22 @@ function renderReport() {
 
     <div class="report-signatures">
       <div class="sig-line">${escapeHtml(t("repPreparedBy"))}</div>
-      <div class="sig-line">${escapeHtml(t("repApprovedBy"))} — ${escapeHtml(state.settings.companyName || "VH Engineering")}</div>
+      <div class="sig-line">${escapeHtml(t("repApprovedBy"))} — ${escapeHtml(state.settings.companyName || "Nexora")}</div>
     </div>
   `;
 }
 
 function renderSettingsForm() {
   const appEl = document.getElementById("settingAppName");
-  if (appEl) appEl.value = state.settings.appName || "My Biz Manager";
-  document.getElementById("settingCompanyName").value = state.settings.companyName || "My Business";
+  if (appEl) appEl.value = state.settings.appName || "Nexora";
+  document.getElementById("settingCompanyName").value = state.settings.companyName || "Nexora";
   document.getElementById("settingTagline").value = state.settings.tagline || "";
   document.getElementById("settingAddress").value = state.settings.address || "";
   document.getElementById("settingPhone").value = state.settings.phone || "";
   document.getElementById("settingCurrency").value = state.settings.currency || "Rs.";
   document.getElementById("settingBankDetails").value = state.settings.bankDetails || "";
+  const hideGlobalEl = document.getElementById("settingHideJobsOnHome");
+  if (hideGlobalEl) hideGlobalEl.checked = Boolean(state.settings.hideJobsOnHome);
 
   const dbEl = document.getElementById("cloudDbUrl");
   if (dbEl) {
@@ -2017,6 +2482,232 @@ function renderSettingsForm() {
     document.getElementById("cloudAuth").value = cloudConfig.auth || "";
     document.getElementById("cloudWebUrl").value = cloudConfig.webUrl || "";
   }
+
+  const fbKeyEl = document.getElementById("fbApiKey");
+  if (fbKeyEl) {
+    fbKeyEl.value = securityConfig.apiKey || "";
+    document.getElementById("fbAuthDomain").value = securityConfig.authDomain || "";
+    document.getElementById("useGoogleUidSync").checked = Boolean(securityConfig.useGoogleUidSync);
+    document.getElementById("googleLoginRequired").checked = Boolean(securityConfig.googleLoginRequired);
+    document.getElementById("securityPinEnabled").checked = Boolean(securityConfig.pinEnabled);
+    document.getElementById("securityPinInput").value = "";
+  }
+
+  const gmailEl = document.getElementById("reportGmailEmail");
+  if (gmailEl) {
+    gmailEl.value = gmailConfig.email || (googleUser && googleUser.email) || "";
+    document.getElementById("gmailWebhookUrl").value = gmailConfig.webhookUrl || "";
+    document.getElementById("autoMonthEndPrompt").checked = gmailConfig.autoPrompt !== false;
+  }
+  renderGoogleAuthStatus();
+}
+
+function buildMonthlyEmailSummary(targetMonth) {
+  const m = targetMonth || selectedMonth;
+  const filterFn = (d) => (m === "all" ? true : typeof d === "string" && d.startsWith(m));
+  const jobs = state.jobs.filter((j) => filterFn(j.date));
+  const completedJobs = jobs.filter((j) => j.status === "Completed");
+  const income = state.income.filter((i) => filterFn(i.date));
+  const expenses = state.expenses.filter((e) => filterFn(e.date));
+  const homeDeposits = state.homeDeposits.filter((h) => filterFn(h.date));
+
+  const jobsTotal = jobs.reduce((s, j) => s + (Number(j.price) || 0), 0);
+  const incomeTotal = income.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const expenseTotal = expenses.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const homeTotals = getHomeTotals(homeDeposits);
+  const netProfit = incomeTotal - expenseTotal;
+  const companyCash = netProfit - homeTotals.depositTotal;
+
+  const pendingList = state.jobs
+    .map((j) => {
+      const price = Number(j.price) || 0;
+      const paid = getJobPaidTotal(j.id);
+      const bal = Math.max(0, price - paid);
+      return { ...j, price, paid, bal };
+    })
+    .filter((j) => j.bal > 0)
+    .sort((a, b) => b.bal - a.bal);
+
+  const totalReceivable = pendingList.reduce((s, j) => s + j.bal, 0);
+  const company = state.settings.companyName || "Nexora";
+  const periodLabel = formatMonthLabel(m);
+
+  const lines = [
+    `${company} — Monthly Report (${periodLabel})`,
+    `========================================`,
+    `Total Jobs: ${jobs.length} (Completed: ${completedJobs.length})`,
+    `Total Jobs Value: ${formatMoney(jobsTotal)}`,
+    `Money Received: ${formatMoney(incomeTotal)}`,
+    `Company Expenses: ${formatMoney(expenseTotal)}`,
+    `Business Net Profit: ${formatMoney(netProfit)}`,
+    `Home Deposit: ${formatMoney(homeTotals.depositTotal)} | Cash Out: ${formatMoney(homeTotals.cashOutTotal)} | Home Bal: ${formatMoney(homeTotals.balance)}`,
+    `Company Cash Balance: ${formatMoney(companyCash)}`,
+    ``,
+    `COMPLETED JOBS (${completedJobs.length}):`,
+    ...(completedJobs.length
+      ? completedJobs.map((j, idx) => `${idx + 1}. ${j.date} - ${j.title} (${j.customer || "-"}) : ${formatMoney(j.price)}`)
+      : ["No completed jobs in this period."]),
+    ``,
+    `PENDING BALANCES / CUSTOMERS OWING (${pendingList.length}) — Total: ${formatMoney(totalReceivable)}`,
+    ...(pendingList.length
+      ? pendingList.map(
+          (j, idx) =>
+            `${idx + 1}. ${j.customer || "-"} ${j.phone ? `(${j.phone})` : ""} — ${j.title} [${j.date}] | Bal: ${formatMoney(j.bal)}`
+        )
+      : ["All payments collected! No pending balances."])
+  ];
+
+  return {
+    subject: `${company} — Monthly Summary & Balances (${periodLabel})`,
+    body: lines.join("\n"),
+    targetMonth: m
+  };
+}
+
+function downloadMonthEndTargetPdf() {
+  const prev = selectedMonth;
+  if (monthEndTargetMonth && monthEndTargetMonth !== selectedMonth) {
+    selectedMonth = monthEndTargetMonth;
+    renderReport();
+  }
+  downloadMonthlyPdf();
+  if (prev !== selectedMonth) {
+    selectedMonth = prev;
+    renderAll();
+  }
+}
+
+async function sendMonthEndToGmail(fromModal = false) {
+  const target = fromModal && monthEndTargetMonth ? monthEndTargetMonth : selectedMonth;
+  const summary = buildMonthlyEmailSummary(target);
+  const to = (gmailConfig.email || (googleUser && googleUser.email) || "").trim();
+
+  if (gmailConfig.webhookUrl) {
+    try {
+      const prev = selectedMonth;
+      selectedMonth = target;
+      renderReport();
+      const reportHtml = document.getElementById("printableReport").innerHTML;
+      selectedMonth = prev;
+      renderAll();
+
+      await fetch(gmailConfig.webhookUrl, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({
+          to,
+          subject: summary.subject,
+          textBody: summary.body,
+          htmlReport: reportHtml,
+          month: target,
+          companyName: state.settings.companyName || "Nexora"
+        })
+      });
+      saveGmailConfig({ lastSentMonth: target });
+      closeModal("monthEndModal");
+      showToast("Month-end report sent to Gmail!");
+      return;
+    } catch {
+      showToast("Webhook send failed — opening Gmail compose.");
+    }
+  }
+
+  downloadMonthEndTargetPdf();
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(summary.subject)}&body=${encodeURIComponent(summary.body)}`;
+  window.open(gmailUrl, "_blank");
+  saveGmailConfig({ lastSentMonth: target });
+  closeModal("monthEndModal");
+  showToast("PDF downloaded & Gmail opened — attach PDF and Send!");
+}
+
+function markMonthEndDismissed() {
+  if (monthEndTargetMonth) {
+    saveGmailConfig({ lastSentMonth: monthEndTargetMonth });
+  }
+  closeModal("monthEndModal");
+}
+
+function checkMonthEndAutoReport() {
+  if (isViewOnly() || appLocked || gmailConfig.autoPrompt === false) return;
+  const now = new Date();
+  const day = now.getDate();
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  let target = "";
+  if (day >= daysInMonth - 1) {
+    target = getCurrentMonthStr();
+  } else if (day <= 5) {
+    const prevDate = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+    target = `${prevDate.getFullYear()}-${String(prevDate.getMonth() + 1).padStart(2, "0")}`;
+  }
+  if (!target || gmailConfig.lastSentMonth === target) return;
+
+  const hasData =
+    state.jobs.some((j) => (j.date || "").startsWith(target)) ||
+    state.income.some((i) => (i.date || "").startsWith(target)) ||
+    state.expenses.some((e) => (e.date || "").startsWith(target));
+  if (!hasData) return;
+
+  monthEndTargetMonth = target;
+  const summary = buildMonthlyEmailSummary(target);
+  const pre = document.getElementById("monthEndPreviewText");
+  if (pre) pre.textContent = summary.body;
+  document.getElementById("monthEndModal").hidden = false;
+}
+
+function registerServiceWorkerAndPwa() {
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.hidden = false;
+  });
+}
+
+async function triggerPwaInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch {}
+    deferredInstallPrompt = null;
+    const btn = document.getElementById("installAppBtn");
+    if (btn) btn.hidden = true;
+    return;
+  }
+  openInstallGuideModal();
+}
+
+function openInstallGuideModal() {
+  const box = document.getElementById("installGuideBody");
+  if (box) {
+    box.innerHTML = `
+      <div class="guide-lang-grid">
+        <div class="guide-card">
+          <h4>සිංහල — PC &amp; Mobile Install උපදෙස්</h4>
+          <ol>
+            <li><strong>Windows PC:</strong> Folder එක extract කර <code>Nexora.exe</code> හෝ <code>Install Desktop Shortcut.bat</code> run කරන්න.</li>
+            <li><strong>Android Phone:</strong> Chrome browser එකෙන් app link එක open කරලා <code>⋮ → Install app / Add to Home screen</code> click කරන්න.</li>
+            <li><strong>iPhone:</strong> Safari වලින් open කරලා <code>Share (↑) → Add to Home Screen</code> click කරන්න.</li>
+            <li><strong>ආරක්ෂාව (Security):</strong> <em>Settings &amp; Backup → Security &amp; Google Login</em> වලින් <strong>PIN Lock</strong> හෝ <strong>Google Sign-In</strong> (Firebase Web API Key + Auth Domain) සක්‍රීය කරන්න.</li>
+            <li><strong>මාස අවසාන Gmail + PDF:</strong> <em>Settings → Month-End Gmail Report</em> වල ඔබේ Gmail එක දාන්න. මාසය අවසානයේදී Totals, Completed Jobs, අයවීමට ඇති මුදල් සහ PDF එක Gmail වෙත යැවිය හැක.</li>
+          </ol>
+        </div>
+        <div class="guide-card">
+          <h4>English — PC &amp; Mobile Install Guide</h4>
+          <ol>
+            <li><strong>Windows PC:</strong> Extract the folder and run <code>Nexora.exe</code> (or <code>Install Desktop Shortcut.bat</code> to add a Desktop icon).</li>
+            <li><strong>Android Phone:</strong> Open the web URL in Chrome and tap <code>⋮ → Install app</code> (or <em>Add to Home screen</em>).</li>
+            <li><strong>iPhone (iOS):</strong> Open in Safari and tap <code>Share (↑) → Add to Home Screen</code>.</li>
+            <li><strong>Security &amp; Google Login:</strong> Open <em>Settings &amp; Backup → Security &amp; Google Login</em> to set an offline <strong>App PIN Lock</strong> or connect <strong>Google Sign-In</strong> (Firebase Web API Key + Auth Domain + Authorized Domains).</li>
+            <li><strong>Month-End Gmail &amp; PDF:</strong> Enter your Gmail in <em>Settings → Month-End Gmail &amp; PDF Report</em>. Optionally add the free Google Apps Script URL (<code>MonthlyMailer.gs</code>) for automatic PDF email delivery.</li>
+          </ol>
+        </div>
+      </div>
+    `;
+  }
+  document.getElementById("installGuideModal").hidden = false;
 }
 
 function buildHomeWebLink(viewOnly = false) {
@@ -2055,7 +2746,7 @@ function copyViewOnlyWebLink() {
 
 function disconnectCloud() {
   if (isViewOnly()) return;
-  saveCloudConfig({ dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false });
+  saveCloudConfig({ dbUrl: "", channel: "my-company", auth: "", webUrl: "", viewOnly: false });
   if (cloudSseSource) {
     try { cloudSseSource.close(); } catch {}
     cloudSseSource = null;
@@ -2106,7 +2797,7 @@ async function refreshNetworkInfo() {
   }
 
   if (!desktopMode) {
-    box.innerHTML = `<div class="text-muted">Launch via <strong>VH Engineering.exe</strong> on the PC to enable Workshop Wi-Fi connection.</div>`;
+    box.innerHTML = `<div class="text-muted">Launch via <strong>Nexora.exe</strong> on the PC to enable Wi-Fi connection.</div>`;
     return;
   }
   box.innerHTML = `<div class="text-muted">Loading...</div>`;
@@ -2250,6 +2941,98 @@ function collectLineItems(containerId) {
   return items;
 }
 
+function openJobDetailModal(jobId) {
+  const job = state.jobs.find((j) => j.id === jobId);
+  if (!job) return;
+  const viewOnly = isViewOnly();
+  const price = Number(job.price) || 0;
+  const paid = getJobPaidTotal(job.id);
+  const balance = Math.max(0, price - paid);
+  const isPaid = price > 0 && balance === 0;
+  const payments = state.income.filter((i) => i.jobId === job.id).sort((a, b) => b.date.localeCompare(a.date));
+  const items = Array.isArray(job.items) ? job.items : [];
+
+  const titleEl = document.getElementById("jobDetailModalTitle");
+  if (titleEl) titleEl.textContent = job.title || t("jobDetailTitle");
+
+  const itemsHtml = items.length
+    ? `
+      <div class="job-detail-sec">
+        <strong>${escapeHtml(t("docItemsTitle"))}</strong>
+        <div class="job-detail-items">
+          ${items
+            .map((it) => {
+              const q = Number(it.qty) || 0;
+              const p = Number(it.unitPrice) || 0;
+              return `<div class="jd-item-row"><span>${escapeHtml(it.description)} (${q} × ${formatMoney(p)})</span><strong>${formatMoney(q * p)}</strong></div>`;
+            })
+            .join("")}
+        </div>
+      </div>`
+    : "";
+
+  const paymentsHtml = payments.length
+    ? `
+      <div class="job-detail-sec">
+        <strong>${escapeHtml(t("navIncome"))} (${payments.length})</strong>
+        <div class="job-detail-items">
+          ${payments
+            .map(
+              (p) =>
+                `<div class="jd-item-row"><span>${escapeHtml(p.date)} · ${escapeHtml(tEnum(p.method || "Cash"))}</span><strong class="text-positive">+${formatMoney(p.amount)}</strong></div>`
+            )
+            .join("")}
+        </div>
+      </div>`
+    : "";
+
+  const body = document.getElementById("jobDetailBody");
+  if (!body) return;
+  body.innerHTML = `
+    <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+      ${renderJobStatusControl(job, viewOnly)}
+      ${isPaid ? `<span class="badge badge-paid-tick">${escapeHtml(t("paidTickBadge"))}</span>` : ""}
+      ${!viewOnly && job.hideFromHome ? `<span class="badge badge-hidden-home">${escapeHtml(t("hiddenOnHomeTag"))}</span>` : ""}
+      <span class="today-date-pill">${escapeHtml(job.date)}</span>
+    </div>
+
+    <div class="job-detail-meta">
+      <div><span class="text-muted">${escapeHtml(t("colCustomer"))}:</span> <strong>${escapeHtml(job.customer || "-")}</strong></div>
+      ${job.phone ? `<div><span class="text-muted">${escapeHtml(t("customerPhone"))}:</span> <a href="tel:${escapeHtml(job.phone)}">${escapeHtml(job.phone)}</a></div>` : ""}
+    </div>
+
+    <div class="home-summary-bar" style="margin-bottom:0;">
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("colJobPrice"))}</span>
+        <strong>${formatMoney(price)}</strong>
+      </div>
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("colPaid"))}</span>
+        <strong class="text-positive">${formatMoney(paid)}</strong>
+      </div>
+      <div class="home-sum-card">
+        <span>${escapeHtml(t("colBalance"))}</span>
+        <strong class="${balance > 0 ? "text-negative" : "text-positive"}">${formatMoney(balance)}</strong>
+      </div>
+    </div>
+
+    ${itemsHtml}
+    ${paymentsHtml}
+    ${job.notes ? `<div class="job-detail-sec"><strong>${escapeHtml(t("notesLabel"))}</strong><p style="margin:4px 0 0;">${escapeHtml(job.notes)}</p></div>` : ""}
+
+    <div class="modal-footer" style="flex-wrap:wrap;">
+      ${viewOnly ? "" : `
+        <button type="button" class="btn btn-success" onclick="closeModal('jobDetailModal'); openIncomeModalForJob('${job.id}');">+ ${escapeHtml(t("btnPay"))}</button>
+        <button type="button" class="btn btn-accent" onclick="closeModal('jobDetailModal'); openJobModalForCustomer('${job.id}');">${escapeHtml(t("btnSameCustJob"))}</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('jobDetailModal'); createInvoiceFromJobs(['${job.id}']);">${escapeHtml(t("btnInvoice"))}</button>
+        <button type="button" class="btn btn-ghost" onclick="closeModal('jobDetailModal'); openJobModal('${job.id}');">${escapeHtml(t("btnEdit"))}</button>
+      `}
+      <button type="button" class="btn btn-ghost" onclick="closeModal('jobDetailModal')">${escapeHtml(t("closeBtn"))}</button>
+    </div>
+  `;
+  document.getElementById("jobDetailModal").hidden = false;
+}
+
 function openJobModal(editId = null, prefillCustomer = null) {
   if (isViewOnly()) return;
   const form = document.getElementById("jobForm");
@@ -2260,6 +3043,7 @@ function openJobModal(editId = null, prefillCustomer = null) {
   if (itemsBox) itemsBox.innerHTML = "";
   const paidCheckEl = document.getElementById("jobPaidNow");
   const paidMethodEl = document.getElementById("jobPaidMethod");
+  const hideHomeEl = document.getElementById("jobHideFromHome");
   const sameCustBtn = document.getElementById("saveAddSameCustBtn");
   if (editId) {
     const job = state.jobs.find((j) => j.id === editId);
@@ -2281,6 +3065,7 @@ function openJobModal(editId = null, prefillCustomer = null) {
     const paid = getJobPaidTotal(job.id);
     if (paidCheckEl) paidCheckEl.checked = price > 0 && paid >= price;
     if (paidMethodEl) paidMethodEl.value = "Cash";
+    if (hideHomeEl) hideHomeEl.checked = Boolean(job.hideFromHome);
     if (sameCustBtn) sameCustBtn.hidden = true;
   } else {
     document.getElementById("jobId").value = "";
@@ -2293,6 +3078,7 @@ function openJobModal(editId = null, prefillCustomer = null) {
     updateJobPriceFromItems();
     if (paidCheckEl) paidCheckEl.checked = false;
     if (paidMethodEl) paidMethodEl.value = "Cash";
+    if (hideHomeEl) hideHomeEl.checked = false;
     if (sameCustBtn) sameCustBtn.hidden = false;
   }
   document.getElementById("jobModal").hidden = false;
@@ -2822,6 +3608,7 @@ function saveJobFromForm(keepSameCustomer = false) {
 
   const id = document.getElementById("jobId").value;
   const items = collectLineItems("jobItemsContainer");
+  const hideHomeEl = document.getElementById("jobHideFromHome");
   const payload = {
     id: id || uid("job"),
     date: document.getElementById("jobDate").value,
@@ -2831,6 +3618,7 @@ function saveJobFromForm(keepSameCustomer = false) {
     phone: document.getElementById("jobPhone").value.trim(),
     price: parseFloat(document.getElementById("jobPrice").value) || 0,
     notes: document.getElementById("jobNotes").value.trim(),
+    hideFromHome: Boolean(hideHomeEl && hideHomeEl.checked),
     items
   };
   state.jobs = id ? state.jobs.map((j) => (j.id === id ? payload : j)) : [...state.jobs, payload];
@@ -3053,14 +3841,17 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("settingsForm").addEventListener("submit", (e) => {
     e.preventDefault();
     const appEl = document.getElementById("settingAppName");
-    if (appEl) state.settings.appName = appEl.value.trim() || "My Biz Manager";
-    state.settings.companyName = document.getElementById("settingCompanyName").value.trim() || "My Business";
+    if (appEl) state.settings.appName = appEl.value.trim() || "Nexora";
+    state.settings.companyName = document.getElementById("settingCompanyName").value.trim() || "Nexora";
     state.settings.tagline = document.getElementById("settingTagline").value.trim();
     state.settings.address = document.getElementById("settingAddress").value.trim();
     state.settings.phone = document.getElementById("settingPhone").value.trim();
     state.settings.currency = document.getElementById("settingCurrency").value.trim() || "Rs.";
     state.settings.bankDetails = document.getElementById("settingBankDetails").value.trim();
+    const hideGlobalEl = document.getElementById("settingHideJobsOnHome");
+    if (hideGlobalEl) state.settings.hideJobsOnHome = Boolean(hideGlobalEl.checked);
     saveState();
+    applyViewOnlyMode();
     renderAll();
     showToast("Saved!");
   });
@@ -3081,6 +3872,99 @@ document.addEventListener("DOMContentLoaded", () => {
       showToast("Saved!");
     }
   });
+
+  const secForm = document.getElementById("securityForm");
+  if (secForm) {
+    secForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const pinVal = document.getElementById("securityPinInput").value.trim();
+      const pinEnabled = document.getElementById("securityPinEnabled").checked;
+      let nextHash = securityConfig.pinHash;
+      if (pinVal) {
+        if (pinVal.length < 4) {
+          showToast("PIN must be at least 4 digits.");
+          return;
+        }
+        nextHash = simpleHashStr(pinVal);
+      }
+      if (pinEnabled && !nextHash) {
+        showToast("Enter a 4-8 digit PIN first.");
+        return;
+      }
+      saveSecurityConfig({
+        apiKey: document.getElementById("fbApiKey").value,
+        authDomain: document.getElementById("fbAuthDomain").value,
+        useGoogleUidSync: document.getElementById("useGoogleUidSync").checked,
+        googleLoginRequired: document.getElementById("googleLoginRequired").checked,
+        pinEnabled,
+        pinHash: nextHash
+      });
+      document.getElementById("securityPinInput").value = "";
+      initFirebaseGoogleAuth();
+      renderGoogleAuthStatus();
+      showToast("Security settings saved!");
+    });
+  }
+
+  const gmailForm = document.getElementById("gmailReportForm");
+  if (gmailForm) {
+    gmailForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      saveGmailConfig({
+        email: document.getElementById("reportGmailEmail").value,
+        webhookUrl: document.getElementById("gmailWebhookUrl").value,
+        autoPrompt: document.getElementById("autoMonthEndPrompt").checked
+      });
+      showToast("Gmail settings saved!");
+    });
+  }
+
+  const unlockPinEl = document.getElementById("unlockPinInput");
+  if (unlockPinEl) {
+    unlockPinEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") unlockWithPin();
+    });
+  }
+
+  const setupWizForm = document.getElementById("setupWizardForm");
+  if (setupWizForm) {
+    setupWizForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      state.settings.companyName = document.getElementById("wizCompanyName").value.trim() || "Nexora";
+      state.settings.tagline = document.getElementById("wizTagline").value.trim() || "Business & Accounts";
+      state.settings.phone = document.getElementById("wizPhone").value.trim();
+      state.settings.currency = document.getElementById("wizCurrency").value.trim() || "Rs.";
+
+      const pinVal = document.getElementById("wizPin").value.trim();
+      if (pinVal) {
+        if (pinVal.length < 4) {
+          showToast("PIN must be at least 4 digits.");
+          return;
+        }
+        saveSecurityConfig({ pinEnabled: true, pinHash: simpleHashStr(pinVal) });
+      }
+
+      const dbUrl = document.getElementById("wizDbUrl").value.trim();
+      const syncKey = document.getElementById("wizSyncKey").value.trim() || generateUniqueSyncKey();
+      const webUrl = document.getElementById("wizWebUrl").value.trim();
+      saveCloudConfig({
+        dbUrl,
+        channel: syncKey,
+        auth: cloudConfig.auth || "",
+        webUrl
+      });
+
+      localStorage.setItem(SETUP_DONE_KEY, "1");
+      saveState();
+      renderAll();
+      closeModal("setupWizardModal");
+      if (dbUrl) {
+        await pullFromCloud(true);
+        connectCloudSse();
+      }
+      showToast("Your new Nexora system is ready!");
+    });
+  }
 
   document.getElementById("restoreFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
@@ -3121,11 +4005,16 @@ document.addEventListener("DOMContentLoaded", () => {
   applyViewOnlyMode();
   renderAll();
   updateLiveBadge();
+  registerServiceWorkerAndPwa();
+  initFirebaseGoogleAuth();
+  evaluateSecurityLock();
+  setTimeout(checkMonthEndAutoReport, 900);
   syncFromServer(true).then(() => {
     if (cloudConfig && cloudConfig.dbUrl) {
       pullFromCloud(false);
       connectCloudSse();
     }
+    setTimeout(maybeShowFirstTimeWizard, 350);
   });
 
   // Fallback polling every 6 seconds (SSE handles instant updates)

@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#0b1014" />
-  <title>My Biz Manager — Business Management</title>
+  <title>Nexora — Business Management</title>
   <link rel="icon" type="image/x-icon" href="app.ico" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <link rel="manifest" href="manifest.json" />
@@ -17,7 +17,7 @@
       <div class="brand">
         <div class="brand-logo" aria-hidden="true"><img src="icon-192.png" alt="Logo" /></div>
         <div class="brand-text">
-          <h1 id="sidebarCompanyName">My Biz Manager</h1>
+          <h1 id="sidebarCompanyName">Nexora</h1>
           <span id="sidebarTagline" data-i18n="brandTagline">Business &amp; Accounts</span>
         </div>
       </div>
@@ -58,10 +58,17 @@
       </nav>
 
       <div class="sidebar-footer">
+        <button type="button" id="installAppBtn" class="btn btn-mobile-connect" style="background:#059669; margin-bottom:8px;" onclick="triggerPwaInstall()" hidden>
+          <span data-i18n="installAppBtn">Install App</span>
+        </button>
         <button type="button" id="mobileConnectBtn" class="btn btn-mobile-connect" onclick="openMobileConnectModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
           <span data-i18n="mobileConnectBtn">Connect Mobile</span>
         </button>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px;">
+          <button type="button" class="lang-btn" style="background:#1e293b; color:#cbd5e1;" onclick="openInstallGuideModal()" data-i18n="installGuideBtn">Install Guide</button>
+          <button type="button" id="lockNowSideBtn" class="lang-btn" style="background:#1e293b; color:#cbd5e1;" onclick="lockAppNow()" data-i18n="lockBtn">Lock App</button>
+        </div>
         <div class="lang-switch">
           <button id="langEnBtn" class="lang-btn active" type="button">English</button>
           <button id="langSiBtn" class="lang-btn" type="button">සිංහල</button>
@@ -78,7 +85,7 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" width="22" height="22"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <div class="mobile-header-title">
-          <div id="mobileCompanyTitle" class="mobile-greet">My Biz Manager</div>
+          <div id="mobileCompanyTitle" class="mobile-greet">Nexora</div>
           <div id="mobileCompanySub" class="mobile-sub" data-i18n="brandTagline">Business &amp; Accounts</div>
         </div>
         <div class="mobile-avatar-wrap" onclick="switchTab(isViewOnly() ? 'jobs' : 'dashboard')">
@@ -122,27 +129,27 @@
         </div>
 
         <div class="kpi-grid kpi-grid-5">
-          <div class="kpi-card kpi-jobs">
+          <div class="kpi-card kpi-jobs clickable-card" onclick="switchTab('jobs')">
             <div class="kpi-label" data-i18n="kpiJobsValue">Total Jobs Value</div>
             <div class="kpi-value" id="kpiJobsValue">Rs. 0.00</div>
             <div class="kpi-sub" id="kpiJobsCount">0</div>
           </div>
-          <div class="kpi-card kpi-income">
+          <div class="kpi-card kpi-income clickable-card" onclick="switchTab('income')">
             <div class="kpi-label" data-i18n="kpiIncome">Money Received</div>
             <div class="kpi-value" id="kpiIncomeValue">Rs. 0.00</div>
             <div class="kpi-sub" id="kpiIncomeCount">0</div>
           </div>
-          <div class="kpi-card kpi-expense">
+          <div class="kpi-card kpi-expense clickable-card" onclick="switchTab('expenses')">
             <div class="kpi-label" data-i18n="kpiExpenses">Company Expenses</div>
             <div class="kpi-value" id="kpiExpenseValue">Rs. 0.00</div>
             <div class="kpi-sub" id="kpiExpenseCount">0</div>
           </div>
-          <div class="kpi-card kpi-home">
+          <div class="kpi-card kpi-home clickable-card" onclick="switchTab('home')">
             <div class="kpi-label" data-i18n="kpiHomeDeposit">Home Deposit</div>
             <div class="kpi-value" id="kpiHomeValue">Rs. 0.00</div>
             <div class="kpi-sub" id="kpiHomeCount">0</div>
           </div>
-          <div class="kpi-card kpi-net">
+          <div class="kpi-card kpi-net clickable-card" onclick="switchTab('report')">
             <div class="kpi-label" data-i18n="kpiRemainingCash">Company Cash Balance</div>
             <div class="kpi-value" id="kpiNetValue">Rs. 0.00</div>
             <div class="kpi-sub" id="kpiNetProfitSub"></div>
@@ -151,14 +158,14 @@
 
         <!-- Today's Jobs Card (Desktop + Mobile) -->
         <div class="card today-jobs-card" id="todayJobsCard">
-          <div class="card-header today-jobs-head">
+          <div class="card-header today-jobs-head clickable-card" onclick="switchTab('jobs')">
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <h3 data-i18n="todayJobsTitle">Today's Jobs</h3>
               <span id="todayJobsDateBadge" class="today-date-pill"></span>
             </div>
             <div style="display:flex; align-items:center; gap:8px;">
               <span id="todayJobsCountBadge" class="mb-pill mb-pill-green">0</span>
-              <button type="button" class="btn btn-sm btn-accent view-hide" onclick="openJobModal()">+ <span data-i18n="btnAddShort">Add</span></button>
+              <button type="button" class="btn btn-sm btn-accent view-hide" onclick="event.stopPropagation(); openJobModal();">+ <span data-i18n="btnAddShort">Add</span></button>
             </div>
           </div>
           <div id="todayJobsList" class="today-jobs-list"></div>
@@ -172,7 +179,7 @@
             <div class="cashflow-bars" id="cashflowBars"></div>
           </div>
 
-          <div class="card">
+          <div class="card clickable-card" onclick="switchTab('expenses')">
             <div class="card-header">
               <h3 data-i18n="expenseBreakdown">Expenses by Category</h3>
             </div>
@@ -412,6 +419,7 @@
           <div class="toolbar-actions">
             <button type="button" id="openReportsFolderBtn" class="btn btn-ghost" onclick="openReportsFolder()" hidden data-i18n="openReportsBtn">Open Reports Folder</button>
             <button type="button" class="btn btn-ghost" onclick="printMonthlyReport()" data-i18n="printReportBtn">Print</button>
+            <button type="button" class="btn btn-success" onclick="sendMonthEndToGmail()" data-i18n="sendGmailBtn">Send to Gmail</button>
             <button type="button" class="btn btn-primary" onclick="downloadMonthlyPdf()">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span data-i18n="savePdfBtn">Save / Download PDF</span>
@@ -433,7 +441,7 @@
               <div class="form-row">
                 <label>
                   <span data-i18n="appNameLabel">App Name</span>
-                  <input type="text" id="settingAppName" placeholder="My Biz Manager" required />
+                  <input type="text" id="settingAppName" placeholder="Nexora" required />
                 </label>
                 <label>
                   <span data-i18n="companyNameLabel">Company Name</span>
@@ -462,8 +470,13 @@
                 <span data-i18n="bankDetailsLabel">Bank / Payment Details (for Invoices)</span>
                 <textarea id="settingBankDetails" rows="2"></textarea>
               </label>
-              <div>
+              <label class="checkbox-inline hide-home-tick-box">
+                <input type="checkbox" id="settingHideJobsOnHome" />
+                <span data-i18n="hideJobsOnHomeGlobalLabel">Hide Jobs from Home View (Dashboard &amp; View-Only)</span>
+              </label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary" data-i18n="saveSettingsBtn">Save Company Details</button>
+                <button type="button" class="btn btn-accent" onclick="openSetupWizardModal(true)" data-i18n="openSetupWizardBtn">New System Setup Wizard</button>
               </div>
             </form>
           </div>
@@ -483,7 +496,10 @@
               <div class="form-row">
                 <label>
                   <span data-i18n="cloudChannelLabel">Company Sync Key</span>
-                  <input type="text" id="cloudChannel" value="vh-engineering" placeholder="vh-engineering" />
+                  <div style="display:flex; gap:6px;">
+                    <input type="text" id="cloudChannel" value="" placeholder="nexora-xxxxxx" style="flex:1;" />
+                    <button type="button" class="btn btn-sm btn-ghost" onclick="fillNewSyncKey()" data-i18n="newKeyBtn">New Key</button>
+                  </div>
                 </label>
                 <label>
                   <span data-i18n="cloudAuthLabel">Auth Secret (Optional)</span>
@@ -492,13 +508,86 @@
               </div>
               <label>
                 <span data-i18n="cloudWebUrlLabel">Hosted Web App URL (GitHub Pages)</span>
-                <input type="url" id="cloudWebUrl" placeholder="https://username.github.io/vh-engineering/" />
+                <input type="url" id="cloudWebUrl" placeholder="https://username.github.io/nexora/" />
               </label>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary" data-i18n="saveCloudBtn">Save &amp; Connect Cloud</button>
                 <button type="button" class="btn btn-success" onclick="copyHomeWebLink()" data-i18n="copyHomeLinkBtn">Copy Home / Mobile Link</button>
                 <button type="button" class="btn btn-accent" onclick="copyViewOnlyWebLink()" data-i18n="copyViewOnlyLinkBtn">Copy View-Only Link (Jobs &amp; Home)</button>
                 <button type="button" class="btn btn-danger-outline" onclick="disconnectCloud()" data-i18n="disconnectCloudBtn">Disconnect</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="securityTitle">Security &amp; Google Login</h3>
+            </div>
+            <form id="securityForm" class="form-stack">
+              <div id="googleAccountStatusBox" class="google-status-box"></div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="button" id="googleSignInBtn" class="btn btn-primary" onclick="signInWithGoogle()" data-i18n="googleSignInBtn">Sign in with Google</button>
+                <button type="button" id="googleSignOutBtn" class="btn btn-danger-outline" onclick="signOutGoogle()" hidden data-i18n="googleSignOutBtn">Sign Out</button>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span data-i18n="fbApiKeyLabel">Firebase Web API Key (for Google Login)</span>
+                  <input type="text" id="fbApiKey" placeholder="AIzaSy..." />
+                </label>
+                <label>
+                  <span data-i18n="fbAuthDomainLabel">Firebase Auth Domain</span>
+                  <input type="text" id="fbAuthDomain" placeholder="your-project.firebaseapp.com" />
+                </label>
+              </div>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="useGoogleUidSync" />
+                <span data-i18n="useGoogleUidSyncLabel">Private Cloud Sync per Google Account (/users/UID)</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="googleLoginRequired" />
+                <span data-i18n="googleLoginReqLabel">Require Google Sign-In to open app</span>
+              </label>
+              <hr class="divider" />
+              <div class="form-row">
+                <label>
+                  <span data-i18n="appPinLabel">App Lock PIN (4-8 digits, works offline)</span>
+                  <input type="password" id="securityPinInput" inputmode="numeric" maxlength="8" placeholder="Leave blank to keep current" />
+                </label>
+                <label class="checkbox-inline" style="align-self:end; padding-bottom:8px;">
+                  <input type="checkbox" id="securityPinEnabled" />
+                  <span data-i18n="enablePinLockLabel">Enable PIN Lock on Startup</span>
+                </label>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary" data-i18n="saveSecurityBtn">Save Security Settings</button>
+                <button type="button" class="btn btn-ghost" onclick="lockAppNow()" data-i18n="lockBtn">Lock App Now</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 data-i18n="gmailReportTitle">Month-End Gmail &amp; PDF Report</h3>
+            </div>
+            <form id="gmailReportForm" class="form-stack">
+              <p class="muted-text" style="padding:0; margin:0;" data-i18n="gmailReportDesc">
+                Receive your monthly totals, completed jobs count, pending balance customers list, and PDF report to your Gmail at month-end.
+              </p>
+              <label>
+                <span data-i18n="reportGmailLabel">Your Gmail Address</span>
+                <input type="email" id="reportGmailEmail" placeholder="yourname@gmail.com" />
+              </label>
+              <label>
+                <span data-i18n="gmailWebhookLabel">Auto-Send Apps Script URL (Optional — sends PDF directly)</span>
+                <input type="url" id="gmailWebhookUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="autoMonthEndPrompt" checked />
+                <span data-i18n="autoMonthEndLabel">Notify &amp; prepare report automatically at month-end</span>
+              </label>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <button type="submit" class="btn btn-primary" data-i18n="saveGmailBtn">Save Gmail Settings</button>
+                <button type="button" class="btn btn-success" onclick="sendMonthEndToGmail()" data-i18n="sendGmailNowBtn">Send Month Summary + PDF to Gmail</button>
               </div>
             </form>
           </div>
@@ -626,6 +715,10 @@
           <input type="checkbox" id="jobPaidNow" />
           <span data-i18n="jobPaidTickLabel">Payment Received / Paid (✓)</span>
         </label>
+        <label class="checkbox-inline hide-home-tick-box">
+          <input type="checkbox" id="jobHideFromHome" />
+          <span data-i18n="jobHideHomeTickLabel">Hide this job from Home / View-Only View</span>
+        </label>
         <label>
           <span data-i18n="notesLabel">Notes</span>
           <textarea id="jobNotes" rows="2"></textarea>
@@ -636,6 +729,17 @@
           <button type="submit" class="btn btn-accent" data-i18n="saveBtn">Save</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: JOB FULL DETAILS (CLICK JOB TO VIEW) -->
+  <div id="jobDetailModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 id="jobDetailModalTitle" data-i18n="jobDetailTitle">Job Details</h3>
+        <button type="button" class="icon-close" onclick="closeModal('jobDetailModal')">&times;</button>
+      </div>
+      <div id="jobDetailBody" class="form-stack"></div>
     </div>
   </div>
 
@@ -887,9 +991,13 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
       <span data-i18n="mbNavJobs">Jobs</span>
     </button>
-    <button type="button" class="mb-nav-item" data-tab="home" onclick="switchTab('home')">
+    <button type="button" class="mb-nav-item" data-tab="home" onclick="openMobileHomeDepositView()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
       <span data-i18n="mbNavHomeCash">Home Cash</span>
+    </button>
+    <button type="button" class="mb-nav-item mb-cashout-nav" data-tab="cashout" onclick="openMobileCashOutView()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 9l3 3-3 3"/></svg>
+      <span data-i18n="mbNavCashOut">Cash Out</span>
     </button>
     <button type="button" class="mb-nav-item mb-more-btn" onclick="openMobileMoreModal()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
@@ -947,6 +1055,9 @@
         <button type="button" class="more-nav-btn more-c-amber view-hide" onclick="closeModal('mobileMoreModal'); switchTab('report');" data-i18n="navReport">Monthly PDF Report</button>
         <button type="button" class="more-nav-btn more-c-purple view-hide" onclick="closeModal('mobileMoreModal'); switchTab('settings');" data-i18n="navSettings">Settings &amp; Backup</button>
         <button type="button" class="more-nav-btn more-c-cyan view-hide" onclick="closeModal('mobileMoreModal'); openMobileConnectModal();" data-i18n="mobileConnectBtn">Connect Mobile</button>
+        <button type="button" id="mobileInstallMenuBtn" class="more-nav-btn more-c-green" onclick="closeModal('mobileMoreModal'); triggerPwaInstall();" data-i18n="installAppBtn">Install App</button>
+        <button type="button" class="more-nav-btn more-c-blue" onclick="closeModal('mobileMoreModal'); openInstallGuideModal();" data-i18n="installGuideBtn">Install Guide (SI / EN)</button>
+        <button type="button" class="more-nav-btn more-c-amber view-hide" onclick="closeModal('mobileMoreModal'); lockAppNow();" data-i18n="lockBtn">Lock App</button>
         <div class="more-lang-row">
           <button type="button" class="btn btn-ghost" onclick="setLanguage('en'); closeModal('mobileMoreModal');">English</button>
           <button type="button" class="btn btn-ghost" onclick="setLanguage('si'); closeModal('mobileMoreModal');">සිංහල</button>
@@ -955,9 +1066,121 @@
     </div>
   </div>
 
+  <!-- SECURITY LOCK OVERLAY -->
+  <div id="securityLockOverlay" class="lock-overlay no-print" hidden>
+    <div class="lock-card">
+      <div class="lock-logo"><img src="icon-192.png" alt="Logo" /></div>
+      <h2 id="lockCompanyTitle">Security Lock</h2>
+      <p id="lockSubtitle" class="muted-text" data-i18n="lockSubtitleText">Enter your PIN or sign in with Google to continue.</p>
+      <div id="lockPinSection" class="form-stack" hidden>
+        <input type="password" id="unlockPinInput" inputmode="numeric" maxlength="8" placeholder="Enter PIN" style="text-align:center; font-size:20px; letter-spacing:4px;" />
+        <button type="button" class="btn btn-primary" onclick="unlockWithPin()" data-i18n="unlockBtn">Unlock</button>
+      </div>
+      <div id="lockGoogleSection" class="form-stack" style="margin-top:10px;" hidden>
+        <button type="button" class="btn btn-success" onclick="signInWithGoogle()" data-i18n="googleSignInBtn">Sign in with Google</button>
+      </div>
+      <p id="lockErrorMsg" class="text-negative" style="font-size:13px; margin:8px 0 0;" hidden></p>
+    </div>
+  </div>
+
+  <!-- MODAL: MONTH-END GMAIL REPORT -->
+  <div id="monthEndModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 data-i18n="monthEndModalTitle">Month-End Report &amp; Pending Balances</h3>
+        <button type="button" class="icon-close" onclick="closeModal('monthEndModal')">&times;</button>
+      </div>
+      <div class="form-stack">
+        <pre id="monthEndPreviewText" class="month-end-preview"></pre>
+        <div class="modal-footer" style="flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" onclick="markMonthEndDismissed()" data-i18n="remindLaterBtn">Later</button>
+          <button type="button" class="btn btn-primary" onclick="downloadMonthEndTargetPdf()" data-i18n="savePdfBtn">Save / Download PDF</button>
+          <button type="button" class="btn btn-success" onclick="sendMonthEndToGmail(true)" data-i18n="sendGmailNowBtn">Send Summary + PDF to Gmail</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INSTALL GUIDE (SINHALA & ENGLISH) -->
+  <div id="installGuideModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 data-i18n="installGuideTitle">Install &amp; Setup Guide (සිංහල / English)</h3>
+        <button type="button" class="icon-close" onclick="closeModal('installGuideModal')">&times;</button>
+      </div>
+      <div id="installGuideBody" class="install-guide-body"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-success" onclick="triggerPwaInstall()" data-i18n="installAppBtn">Install App</button>
+        <button type="button" class="btn btn-primary" onclick="closeModal('installGuideModal')" data-i18n="closeBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FIRST-TIME NEW SYSTEM SETUP WIZARD -->
+  <div id="setupWizardModal" class="modal-backdrop no-print" hidden>
+    <div class="modal-card modal-card-wide">
+      <div class="modal-header">
+        <h3 data-i18n="setupWizardTitle">Welcome to Nexora — Create Your New System</h3>
+        <button type="button" class="icon-close" onclick="skipSetupWizard()">&times;</button>
+      </div>
+      <form id="setupWizardForm" class="form-stack">
+        <p class="muted-text" style="padding:0; margin:0;" data-i18n="setupWizardDesc">
+          Set up your own separate business system with a unique Sync Key and your own Web/Mobile URL.
+        </p>
+        <div class="form-row">
+          <label>
+            <span data-i18n="companyNameLabel">Company Name</span>
+            <input type="text" id="wizCompanyName" placeholder="e.g. Silva Traders" required />
+          </label>
+          <label>
+            <span data-i18n="companyTaglineLabel">Tagline / Services</span>
+            <input type="text" id="wizTagline" placeholder="Sales, Services & Accounts" />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span data-i18n="companyPhoneLabel">Phone Number</span>
+            <input type="text" id="wizPhone" placeholder="077 ..." />
+          </label>
+          <label>
+            <span data-i18n="currencyLabel">Currency Prefix</span>
+            <input type="text" id="wizCurrency" value="Rs." maxlength="8" required />
+          </label>
+        </div>
+        <div class="form-row">
+          <label>
+            <span data-i18n="wizSyncKeyLabel">Unique System Key (Auto-Generated)</span>
+            <div style="display:flex; gap:6px;">
+              <input type="text" id="wizSyncKey" required style="flex:1;" />
+              <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('wizSyncKey').value = generateUniqueSyncKey();" data-i18n="newKeyBtn">New Key</button>
+            </div>
+          </label>
+          <label>
+            <span data-i18n="wizPinLabel">Optional Security PIN (4-8 digits)</span>
+            <input type="password" id="wizPin" inputmode="numeric" maxlength="8" placeholder="Optional" />
+          </label>
+        </div>
+        <label>
+          <span data-i18n="wizDbUrlLabel">Your New Firebase Realtime Database URL (Optional — for 24/7 Cloud)</span>
+          <input type="url" id="wizDbUrl" placeholder="https://your-new-project-default-rtdb.firebasedatabase.app" />
+        </label>
+        <label>
+          <span data-i18n="wizWebUrlLabel">Your New Hosted Web App URL (Optional — GitHub Pages / Netlify)</span>
+          <input type="url" id="wizWebUrl" placeholder="https://yourname.github.io/nexora/" />
+        </label>
+        <div class="modal-footer" style="flex-wrap:wrap;">
+          <button type="button" class="btn btn-ghost" onclick="skipSetupWizard()" data-i18n="skipSetupBtn">Skip (Use Offline Now)</button>
+          <button type="submit" class="btn btn-success" data-i18n="startSystemBtn">Create My System &amp; Start</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast no-print" hidden></div>
 
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

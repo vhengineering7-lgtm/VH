@@ -1,4 +1,4 @@
-const CACHE_NAME = "nexora-pwa-v1";
+const CACHE_NAME = "nexora-pwa-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -33,7 +33,7 @@ self.addEventListener("fetch", (event) => {
   if (url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
 
   event.respondWith(
-    fetch(req)
+    fetch(req, { cache: "no-cache" })
       .then((res) => {
         if (res && res.status === 200) {
           const copy = res.clone();

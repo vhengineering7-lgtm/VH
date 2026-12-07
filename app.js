@@ -1,14 +1,4 @@
-﻿const STORAGE_KEY = "nexora_data_v1";
-
-// MAIN APP SAAS MODE:
-// To make ONE central live link that any new user can sign into with Google:
-// Paste your Firebase Web App config below and set enableMainAppLogin = true
-const DEFAULT_SAAS_CONFIG = {
-  enableMainAppLogin: false,
-  apiKey: "",
-  authDomain: "",
-  databaseURL: ""
-};
+const STORAGE_KEY = "vh_engineering_data_v1";
 
 const EXPENSE_CATEGORIES = [
   "Materials & Parts",
@@ -260,16 +250,6 @@ const I18N = {
     installGuideTitle: "Install & Setup Guide (සිංහල / English)",
     lockSubtitleText: "Enter your PIN or sign in with Google to continue.",
     unlockBtn: "Unlock",
-    openSetupWizardBtn: "New System Setup Wizard",
-    newKeyBtn: "New Key",
-    setupWizardTitle: "Welcome to Nexora — Create Your New System",
-    setupWizardDesc: "Set up your own separate business system with a unique Sync Key and your own Web/Mobile URL.",
-    wizSyncKeyLabel: "Unique System Key (Auto-Generated)",
-    wizPinLabel: "Optional Security PIN (4-8 digits)",
-    wizDbUrlLabel: "Your New Firebase Realtime Database URL (Optional — for 24/7 Cloud)",
-    wizWebUrlLabel: "Your New Hosted Web App URL (Optional — GitHub Pages / Netlify)",
-    skipSetupBtn: "Skip (Use Offline Now)",
-    startSystemBtn: "Create My System & Start",
     mbNavCashOut: "Cash Out",
     jobDetailTitle: "Job Details",
     hideJobsOnHomeGlobalLabel: "Hide Jobs from Home View (Dashboard & View-Only)",
@@ -512,16 +492,6 @@ const I18N = {
     installGuideTitle: "Install සහ Setup උපදෙස් (සිංහල / English)",
     lockSubtitleText: "ඉදිරියට යාමට PIN අංකය හෝ Google Login භාවිතා කරන්න.",
     unlockBtn: "Unlock කරන්න",
-    openSetupWizardBtn: "අලුත් System Setup Wizard",
-    newKeyBtn: "අලුත් Key",
-    setupWizardTitle: "Nexora වෙත සාදරයෙන් පිළිගනිමු — අලුත් System එක හදන්න",
-    setupWizardDesc: "ඔබේ ව්‍යාපාරයටම වෙනම අලුත් Sync Key එකක් සහ ඔබේම Web/Mobile URL එකක් එක්ක අලුත් system එකක් හදාගන්න.",
-    wizSyncKeyLabel: "ඔබේ ව්‍යාපාරයටම වෙනම Key එක (Auto)",
-    wizPinLabel: "ආරක්ෂක PIN අංකය (අවශ්‍ය නම් පමණක්, අංක 4-8)",
-    wizDbUrlLabel: "ඔබේ අලුත් Firebase Database URL එක (24/7 Cloud සඳහා — optional)",
-    wizWebUrlLabel: "ඔබේ අලුත් Hosted Web URL එක (GitHub Pages / Netlify — optional)",
-    skipSetupBtn: "පසුව හදන්න (Offline Use)",
-    startSystemBtn: "මගේ System එක හදා ආරම්භ කරන්න",
     mbNavCashOut: "Cash Out",
     jobDetailTitle: "වැඩේ සම්පූර්ණ විස්තර",
     hideJobsOnHomeGlobalLabel: "මුළු App එකේම Jobs, Home View එකේ නොපෙන්වන්න",
@@ -552,7 +522,7 @@ function getDefaultData() {
   };
 }
 
-const CLOUD_CONFIG_KEY = "nexora_cloud_config_v1";
+const CLOUD_CONFIG_KEY = "vh_cloud_config_v1";
 
 let state = loadState();
 let cloudConfig = loadCloudConfig();
@@ -595,7 +565,9 @@ function normalizeState(parsed) {
     income: Array.isArray(parsed.income) ? parsed.income : [],
     expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
     homeDeposits: Array.isArray(parsed.homeDeposits) ? parsed.homeDeposits : [],
-    docs: Array.isArray(parsed.docs) ? parsed.docs : []
+    docs: Array.isArray(parsed.docs) ? parsed.docs : [],
+    _updatedAt: Number(parsed._updatedAt) || 0,
+    _rev: Number(parsed._rev) || 0
   };
 }
 
@@ -609,27 +581,27 @@ function loadState() {
   }
 }
 
-const SETUP_DONE_KEY = "nexora_setup_done_v1";
-
-function generateUniqueSyncKey() {
-  return `nexora-${Math.random().toString(36).slice(2, 8)}`;
+function cleanFirebaseDbUrl(rawUrl) {
+  return String(rawUrl || "")
+    .trim()
+    .replace(/\.json(\?.*)?$/i, "")
+    .replace(/\/+$/, "");
 }
 
 function loadCloudConfig() {
-  const defaultDb = DEFAULT_SAAS_CONFIG.enableMainAppLogin ? (DEFAULT_SAAS_CONFIG.databaseURL || "").trim().replace(/\/+$/, "") : "";
   try {
     const raw = localStorage.getItem(CLOUD_CONFIG_KEY);
-    if (!raw) return { dbUrl: defaultDb, channel: generateUniqueSyncKey(), auth: "", webUrl: "", viewOnly: false };
+    if (!raw) return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
     const p = JSON.parse(raw);
     return {
-      dbUrl: (p.dbUrl || defaultDb).replace(/\/+$/, ""),
-      channel: (p.channel || "").replace(/[^a-zA-Z0-9_-]/g, "") || generateUniqueSyncKey(),
-      auth: p.auth || "",
+      dbUrl: cleanFirebaseDbUrl(p.dbUrl),
+      channel: (p.channel || "vh-engineering").replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
+      auth: (p.auth || "").trim(),
       webUrl: (p.webUrl || "").trim(),
       viewOnly: Boolean(p.viewOnly)
     };
   } catch {
-    return { dbUrl: defaultDb, channel: generateUniqueSyncKey(), auth: "", webUrl: "", viewOnly: false };
+    return { dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false };
   }
 }
 
@@ -657,8 +629,8 @@ function applyViewOnlyMode() {
 
 function saveCloudConfig(cfg) {
   cloudConfig = {
-    dbUrl: (cfg.dbUrl || "").trim().replace(/\/+$/, ""),
-    channel: (cfg.channel || "").trim().replace(/[^a-zA-Z0-9_-]/g, "") || generateUniqueSyncKey(),
+    dbUrl: cleanFirebaseDbUrl(cfg.dbUrl),
+    channel: (cfg.channel || "vh-engineering").trim().replace(/[^a-zA-Z0-9_-]/g, "") || "vh-engineering",
     auth: (cfg.auth || "").trim(),
     webUrl: (cfg.webUrl || "").trim(),
     viewOnly: Boolean(cfg.viewOnly)
@@ -700,52 +672,13 @@ function getCloudEndpoint() {
     const base = `${cloudConfig.dbUrl}/users/${googleUser.uid}/nexora.json`;
     return googleIdToken ? `${base}?auth=${encodeURIComponent(googleIdToken)}` : base;
   }
-  const base = `${cloudConfig.dbUrl}/nexora_sync/${cloudConfig.channel}.json`;
+  const base = `${cloudConfig.dbUrl}/vh_sync/${cloudConfig.channel}.json`;
   const token = googleIdToken || cloudConfig.auth;
   return token ? `${base}?auth=${encodeURIComponent(token)}` : base;
 }
 
-function fillNewSyncKey() {
-  const el = document.getElementById("cloudChannel");
-  if (el) el.value = generateUniqueSyncKey();
-}
-
-function openSetupWizardModal(force = false) {
-  if (isViewOnly()) return;
-  const wiz = document.getElementById("setupWizardModal");
-  if (!wiz) return;
-  document.getElementById("wizCompanyName").value = state.settings.companyName && state.settings.companyName !== "Nexora" ? state.settings.companyName : "";
-  document.getElementById("wizTagline").value = state.settings.tagline || "Business & Accounts";
-  document.getElementById("wizPhone").value = state.settings.phone || "";
-  document.getElementById("wizCurrency").value = state.settings.currency || "Rs.";
-  document.getElementById("wizSyncKey").value = (force || !cloudConfig.channel || cloudConfig.channel === "my-company") ? generateUniqueSyncKey() : cloudConfig.channel;
-  document.getElementById("wizDbUrl").value = cloudConfig.dbUrl || "";
-  document.getElementById("wizWebUrl").value = cloudConfig.webUrl || (location.protocol.startsWith("https") ? `${location.origin}${location.pathname}` : "");
-  document.getElementById("wizPin").value = "";
-  wiz.hidden = false;
-}
-
-function skipSetupWizard() {
-  localStorage.setItem(SETUP_DONE_KEY, "1");
-  closeModal("setupWizardModal");
-}
-
-function maybeShowFirstTimeWizard() {
-  if (isViewOnly() || appLocked) return;
-  if (localStorage.getItem(SETUP_DONE_KEY)) return;
-  if (cloudConfig && cloudConfig.dbUrl) {
-    localStorage.setItem(SETUP_DONE_KEY, "1");
-    return;
-  }
-  if (state.jobs.length > 0 || state.income.length > 0 || state.expenses.length > 0) {
-    localStorage.setItem(SETUP_DONE_KEY, "1");
-    return;
-  }
-  openSetupWizardModal(false);
-}
-
-const SECURITY_CONFIG_KEY = "nexora_security_v1";
-const GMAIL_CONFIG_KEY = "nexora_gmail_v1";
+const SECURITY_CONFIG_KEY = "vh_security_v1";
+const GMAIL_CONFIG_KEY = "vh_gmail_v1";
 
 let securityConfig = loadSecurityConfig();
 let gmailConfig = loadGmailConfig();
@@ -766,37 +699,20 @@ function simpleHashStr(str) {
 }
 
 function loadSecurityConfig() {
-  const saasOn = Boolean(DEFAULT_SAAS_CONFIG.enableMainAppLogin && DEFAULT_SAAS_CONFIG.apiKey && DEFAULT_SAAS_CONFIG.authDomain);
   try {
     const raw = localStorage.getItem(SECURITY_CONFIG_KEY);
-    if (!raw) {
-      return {
-        apiKey: saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "",
-        authDomain: saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "",
-        useGoogleUidSync: saasOn,
-        googleLoginRequired: saasOn,
-        pinEnabled: false,
-        pinHash: ""
-      };
-    }
+    if (!raw) return { apiKey: "", authDomain: "", useGoogleUidSync: false, googleLoginRequired: false, pinEnabled: false, pinHash: "" };
     const p = JSON.parse(raw);
     return {
-      apiKey: (p.apiKey || (saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "")).trim(),
-      authDomain: (p.authDomain || (saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "")).trim(),
-      useGoogleUidSync: saasOn ? true : Boolean(p.useGoogleUidSync),
-      googleLoginRequired: saasOn ? true : Boolean(p.googleLoginRequired),
+      apiKey: (p.apiKey || "").trim(),
+      authDomain: (p.authDomain || "").trim(),
+      useGoogleUidSync: Boolean(p.useGoogleUidSync),
+      googleLoginRequired: Boolean(p.googleLoginRequired),
       pinEnabled: Boolean(p.pinEnabled),
       pinHash: p.pinHash || ""
     };
   } catch {
-    return {
-      apiKey: saasOn ? DEFAULT_SAAS_CONFIG.apiKey : "",
-      authDomain: saasOn ? DEFAULT_SAAS_CONFIG.authDomain : "",
-      useGoogleUidSync: saasOn,
-      googleLoginRequired: saasOn,
-      pinEnabled: false,
-      pinHash: ""
-    };
+    return { apiKey: "", authDomain: "", useGoogleUidSync: false, googleLoginRequired: false, pinEnabled: false, pinHash: "" };
   }
 }
 
@@ -844,16 +760,6 @@ function initFirebaseGoogleAuth() {
       firebase.auth().onAuthStateChanged(async (user) => {
         googleUser = user || null;
         googleIdToken = user ? await user.getIdToken().catch(() => "") : "";
-        if (user && securityConfig.useGoogleUidSync) {
-          const prevUid = localStorage.getItem("nexora_last_uid_v1") || "";
-          if (prevUid && prevUid !== user.uid) {
-            state = getDefaultData();
-            localStorage.removeItem(STORAGE_KEY);
-            localStorage.removeItem(SETUP_DONE_KEY);
-            renderAll();
-          }
-          localStorage.setItem("nexora_last_uid_v1", user.uid);
-        }
         if (user && user.email && !gmailConfig.email) {
           saveGmailConfig({ email: user.email });
           renderSettingsForm();
@@ -861,9 +767,8 @@ function initFirebaseGoogleAuth() {
         renderGoogleAuthStatus();
         evaluateSecurityLock();
         if (user && cloudConfig && cloudConfig.dbUrl) {
-          await pullFromCloud(false);
+          pullFromCloud(false);
           connectCloudSse();
-          setTimeout(maybeShowFirstTimeWizard, 300);
         }
       });
     }
@@ -927,12 +832,6 @@ async function signOutGoogle() {
   }
   googleUser = null;
   googleIdToken = "";
-  if (securityConfig.useGoogleUidSync) {
-    state = getDefaultData();
-    localStorage.removeItem(STORAGE_KEY);
-    localStorage.removeItem(SETUP_DONE_KEY);
-    renderAll();
-  }
   renderGoogleAuthStatus();
   evaluateSecurityLock();
   showToast("Signed out.");
@@ -1018,10 +917,55 @@ function updateLiveBadge() {
   }
 }
 
+async function getFreshCloudEndpoint() {
+  if (googleUser && typeof firebase !== "undefined" && firebase.apps && firebase.apps.length && firebase.auth().currentUser) {
+    try {
+      googleIdToken = await firebase.auth().currentUser.getIdToken();
+    } catch {}
+  }
+  return getCloudEndpoint();
+}
+
+function hasAnyRecords(obj) {
+  if (!obj || typeof obj !== "object") return false;
+  return Boolean(
+    (Array.isArray(obj.jobs) && obj.jobs.length) ||
+    (Array.isArray(obj.income) && obj.income.length) ||
+    (Array.isArray(obj.expenses) && obj.expenses.length) ||
+    (Array.isArray(obj.homeDeposits) && obj.homeDeposits.length) ||
+    (Array.isArray(obj.docs) && obj.docs.length)
+  );
+}
+
+function isStateNewer(candidate, current) {
+  if (!candidate || typeof candidate !== "object") return false;
+  if (!current || typeof current !== "object") return true;
+  const cRev = Number(candidate._rev) || 0;
+  const lRev = Number(current._rev) || 0;
+  const cTs = Number(candidate._updatedAt) || 0;
+  const lTs = Number(current._updatedAt) || 0;
+  if (cRev > 0 && lRev > 0) {
+    if (cRev !== lRev) return cRev > lRev;
+    return cTs > lTs;
+  }
+  if (cTs !== lTs) return cTs > lTs;
+  return !hasAnyRecords(current) && hasAnyRecords(candidate);
+}
+
+let lastCloudErrToastTs = 0;
+function notifyCloudHttpError(status, manual = false) {
+  const now = Date.now();
+  if (manual || now - lastCloudErrToastTs > 15000) {
+    lastCloudErrToastTs = now;
+    showToast(`Cloud sync error (HTTP ${status})`);
+  }
+}
+
 function saveState(skipCloud = false) {
   if (isViewOnly()) return;
   lastLocalSaveTs = Date.now();
-  state._updatedAt = lastLocalSaveTs;
+  state._rev = (Number(state._rev) || 0) + 1;
+  state._updatedAt = Math.max(lastLocalSaveTs, (Number(state._updatedAt) || 0) + 1);
   const json = JSON.stringify(state);
   localStorage.setItem(STORAGE_KEY, json);
   if (desktopMode) {
@@ -1037,39 +981,55 @@ function saveState(skipCloud = false) {
       .catch(() => {});
   }
   if (!skipCloud && cloudConfig && cloudConfig.dbUrl) {
-    pushToCloud(json);
+    pushToCloud(json, false);
   }
 }
 
-async function pushToCloud(jsonOverride = null) {
-  if (isViewOnly()) return;
-  const url = getCloudEndpoint();
-  if (!url) return;
+async function pushToCloud(jsonOverride = null, manual = false) {
+  if (isViewOnly()) return false;
+  const url = await getFreshCloudEndpoint();
+  if (!url) return false;
   try {
     const body = jsonOverride || JSON.stringify(state);
-    await fetch(url, {
+    const res = await fetch(url, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body
     });
-  } catch {}
+    if (!res.ok) {
+      notifyCloudHttpError(res.status, manual);
+      return false;
+    }
+    return true;
+  } catch {
+    if (manual) showToast("Cloud upload failed!");
+    return false;
+  }
 }
 
-function applyRemoteData(remoteObj) {
+async function applyRemoteData(remoteObj) {
   if (!remoteObj || typeof remoteObj !== "object") return;
   const remoteTs = Number(remoteObj._updatedAt) || 0;
-  if (!isViewOnly() && remoteTs && remoteTs <= lastLocalSaveTs && remoteTs === (state._updatedAt || 0)) return;
+  const remoteRev = Number(remoteObj._rev) || 0;
+  if (!isViewOnly() && remoteTs === (Number(state._updatedAt) || 0) && remoteRev === (Number(state._rev) || 0)) return;
   state = normalizeState(remoteObj);
   state._updatedAt = remoteTs || Date.now();
+  state._rev = remoteRev || (Number(state._rev) || 0);
   const json = JSON.stringify(state);
   if (!isViewOnly()) {
     localStorage.setItem(STORAGE_KEY, json);
     if (desktopMode) {
-      fetch("/api/data", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: json
-      }).catch(() => {});
+      try {
+        const res = await fetch("/api/data", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: json
+        });
+        if (res.ok) {
+          const saved = await res.json();
+          if (saved && saved.version) lastKnownVersion = saved.version;
+        }
+      } catch {}
     }
   }
   applyLanguage();
@@ -1078,34 +1038,55 @@ function applyRemoteData(remoteObj) {
 }
 
 async function pullFromCloud(manual = false) {
-  const url = getCloudEndpoint();
-  if (!url) return;
+  const url = await getFreshCloudEndpoint();
+  if (!url) return false;
+  const pullStartedAt = Date.now();
   try {
-    const res = await fetch(url);
+    const res = await fetch(url, { cache: "no-store" });
     if (!res.ok) {
-      if (manual) showToast(`Cloud error (HTTP ${res.status})`);
-      return;
+      notifyCloudHttpError(res.status, manual);
+      return false;
     }
     const data = await res.json();
-    if (data && typeof data === "object" && !data.empty) {
-      const localTs = Number(state._updatedAt) || 0;
-      const remoteTs = Number(data._updatedAt) || 0;
-      if (isViewOnly() || remoteTs > localTs || (!localTs && (data.jobs || data.income || data.expenses || data.homeDeposits || data.docs))) {
-        applyRemoteData(data);
-        if (manual) showToast("Cloud synced!");
-      } else if (localTs > remoteTs) {
-        await pushToCloud();
-        if (manual) showToast("Uploaded to Cloud!");
-      }
-    } else if (!isViewOnly() && (state.jobs.length || state.income.length || state.expenses.length || state.homeDeposits.length || state.docs.length)) {
-      await pushToCloud();
+    if (!isViewOnly() && lastLocalSaveTs > pullStartedAt) {
+      return true;
     }
+    if (data && typeof data === "object" && !data.empty) {
+      const dataHasRecs = hasAnyRecords(data);
+      const localHasRecs = hasAnyRecords(state);
+      if (isViewOnly()) {
+        if (Number(data._updatedAt) !== (Number(state._updatedAt) || 0) || Number(data._rev) !== (Number(state._rev) || 0) || (!localHasRecs && dataHasRecs)) {
+          await applyRemoteData(data);
+        }
+        if (manual) showToast("Cloud synced!");
+      } else if (isStateNewer(data, state) || (!localHasRecs && !state._updatedAt && dataHasRecs)) {
+        await applyRemoteData(data);
+        if (manual) showToast("Cloud synced!");
+      } else if (isStateNewer(state, data) || (localHasRecs && !dataHasRecs)) {
+        const pushed = await pushToCloud(null, manual);
+        if (manual && pushed) showToast("Uploaded to Cloud!");
+        return pushed;
+      } else if (manual) {
+        showToast("Cloud up to date!");
+      }
+    } else if (!isViewOnly() && hasAnyRecords(state)) {
+      const pushed = await pushToCloud(null, manual);
+      if (manual && pushed) showToast("Uploaded to Cloud!");
+      return pushed;
+    }
+    return true;
   } catch {
     if (manual) showToast("Cloud connection failed!");
+    return false;
   }
 }
 
+let cloudSseReconnectTimer = null;
 function connectCloudSse() {
+  if (cloudSseReconnectTimer) {
+    clearTimeout(cloudSseReconnectTimer);
+    cloudSseReconnectTimer = null;
+  }
   if (cloudSseSource) {
     try { cloudSseSource.close(); } catch {}
     cloudSseSource = null;
@@ -1117,16 +1098,30 @@ function connectCloudSse() {
     const onCloudEvent = (ev) => {
       try {
         const msg = JSON.parse(ev.data);
-        if (msg && msg.data && typeof msg.data === "object") {
-          const remoteTs = Number(msg.data._updatedAt) || 0;
-          if (isViewOnly() || remoteTs > (Number(state._updatedAt) || 0)) {
+        if (!msg) return;
+        if (msg.path === "/" && msg.data && typeof msg.data === "object") {
+          if (isViewOnly() || isStateNewer(msg.data, state)) {
             applyRemoteData(msg.data);
           }
+        } else {
+          pullFromCloud(false);
         }
-      } catch {}
+      } catch {
+        pullFromCloud(false);
+      }
     };
     cloudSseSource.addEventListener("put", onCloudEvent);
     cloudSseSource.addEventListener("patch", () => pullFromCloud(false));
+    cloudSseSource.onerror = () => {
+      try { cloudSseSource.close(); } catch {}
+      cloudSseSource = null;
+      if (cloudConfig && cloudConfig.dbUrl && !cloudSseReconnectTimer) {
+        cloudSseReconnectTimer = setTimeout(() => {
+          cloudSseReconnectTimer = null;
+          connectCloudSse();
+        }, 5000);
+      }
+    };
   } catch {}
 }
 
@@ -1144,62 +1139,69 @@ function connectLanSse() {
 }
 
 async function syncFromServer(manual = false) {
-  if (cloudConfig && cloudConfig.dbUrl && manual) {
-    await pullFromCloud(true);
-  }
-  if (!location.protocol.startsWith("http")) {
-    updateLiveBadge();
-    return;
-  }
-  try {
-    const h = await fetch("/api/health");
-    if (!h.ok) return;
-    const info = await h.json();
-    if (!info || info.mode !== "desktop") return;
+  if (location.protocol.startsWith("http")) {
+    try {
+      const h = await fetch("/api/health", { cache: "no-store" });
+      if (h.ok) {
+        const info = await h.json();
+        if (info && info.mode === "desktop") {
+          desktopMode = true;
+          const openBtn = document.getElementById("openReportsFolderBtn");
+          if (openBtn) openBtn.hidden = false;
 
-    desktopMode = true;
-    const openBtn = document.getElementById("openReportsFolderBtn");
-    if (openBtn) openBtn.hidden = false;
-
-    const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
-    const syncNote = document.getElementById("syncStatusNote");
-    if (syncNote) {
-      syncNote.textContent = isLocalHost ? t("offlineSaved") : t("mobileSaved");
-    }
-    updateLiveBadge();
-    connectLanSse();
-
-    if (manual || (info.version && info.version !== lastKnownVersion)) {
-      const res = await fetch("/api/data");
-      if (res.ok) {
-        const diskData = await res.json();
-        if (diskData && !diskData.empty) {
-          state = normalizeState(diskData);
-          if (diskData._updatedAt) state._updatedAt = diskData._updatedAt;
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          lastKnownVersion = info.version || Date.now();
-          applyLanguage();
-          renderAll();
-          if (cloudConfig && cloudConfig.dbUrl && !manual) {
-            // Keep cloud in sync when LAN mobile updates PC
-            pushToCloud();
+          const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
+          const syncNote = document.getElementById("syncStatusNote");
+          if (syncNote) {
+            syncNote.textContent = isLocalHost ? t("offlineSaved") : t("mobileSaved");
           }
-          if (manual) showToast("Synced!");
-        } else if (
-          state.jobs.length ||
-          state.income.length ||
-          state.expenses.length ||
-          state.homeDeposits.length ||
-          state.docs.length
-        ) {
-          saveState();
-        } else {
-          lastKnownVersion = info.version || 0;
+          updateLiveBadge();
+          connectLanSse();
+
+          if (manual || (info.version && info.version !== lastKnownVersion)) {
+            const res = await fetch("/api/data", { cache: "no-store" });
+            if (res.ok) {
+              const diskData = await res.json();
+              if (diskData && !diskData.empty) {
+                const diskNorm = normalizeState(diskData);
+                if (isStateNewer(diskNorm, state) || (!hasAnyRecords(state) && !state._updatedAt && !state._rev && hasAnyRecords(diskNorm))) {
+                  state = diskNorm;
+                  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                  applyLanguage();
+                  applyViewOnlyMode();
+                  renderAll();
+                  if (cloudConfig && cloudConfig.dbUrl && !manual) {
+                    await pullFromCloud(false);
+                  }
+                } else if (isStateNewer(state, diskNorm)) {
+                  await fetch("/api/data", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(state)
+                  }).catch(() => {});
+                }
+                lastKnownVersion = info.version || Date.now();
+              } else if (hasAnyRecords(state)) {
+                saveState();
+              } else {
+                lastKnownVersion = info.version || 0;
+              }
+            }
+          }
         }
       }
+    } catch {
+      updateLiveBadge();
     }
-  } catch {
+  } else {
     updateLiveBadge();
+  }
+
+  if (cloudConfig && cloudConfig.dbUrl && (manual || !desktopMode)) {
+    await pullFromCloud(manual);
+  } else if (desktopMode && cloudConfig && cloudConfig.dbUrl && manual) {
+    showToast("Synced!");
+  } else if (desktopMode && manual && !(cloudConfig && cloudConfig.dbUrl)) {
+    showToast("Synced!");
   }
 }
 
@@ -2746,7 +2748,7 @@ function copyViewOnlyWebLink() {
 
 function disconnectCloud() {
   if (isViewOnly()) return;
-  saveCloudConfig({ dbUrl: "", channel: "my-company", auth: "", webUrl: "", viewOnly: false });
+  saveCloudConfig({ dbUrl: "", channel: "vh-engineering", auth: "", webUrl: "", viewOnly: false });
   if (cloudSseSource) {
     try { cloudSseSource.close(); } catch {}
     cloudSseSource = null;
@@ -3865,9 +3867,9 @@ document.addEventListener("DOMContentLoaded", () => {
       webUrl: document.getElementById("cloudWebUrl").value
     });
     if (cloudConfig.dbUrl) {
-      await pullFromCloud(true);
+      const ok = await pullFromCloud(true);
       connectCloudSse();
-      showToast("Cloud sync connected!");
+      if (ok) showToast("Cloud sync connected!");
     } else {
       showToast("Saved!");
     }
@@ -3926,46 +3928,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  const setupWizForm = document.getElementById("setupWizardForm");
-  if (setupWizForm) {
-    setupWizForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      state.settings.companyName = document.getElementById("wizCompanyName").value.trim() || "Nexora";
-      state.settings.tagline = document.getElementById("wizTagline").value.trim() || "Business & Accounts";
-      state.settings.phone = document.getElementById("wizPhone").value.trim();
-      state.settings.currency = document.getElementById("wizCurrency").value.trim() || "Rs.";
-
-      const pinVal = document.getElementById("wizPin").value.trim();
-      if (pinVal) {
-        if (pinVal.length < 4) {
-          showToast("PIN must be at least 4 digits.");
-          return;
-        }
-        saveSecurityConfig({ pinEnabled: true, pinHash: simpleHashStr(pinVal) });
-      }
-
-      const dbUrl = document.getElementById("wizDbUrl").value.trim();
-      const syncKey = document.getElementById("wizSyncKey").value.trim() || generateUniqueSyncKey();
-      const webUrl = document.getElementById("wizWebUrl").value.trim();
-      saveCloudConfig({
-        dbUrl,
-        channel: syncKey,
-        auth: cloudConfig.auth || "",
-        webUrl
-      });
-
-      localStorage.setItem(SETUP_DONE_KEY, "1");
-      saveState();
-      renderAll();
-      closeModal("setupWizardModal");
-      if (dbUrl) {
-        await pullFromCloud(true);
-        connectCloudSse();
-      }
-      showToast("Your new Nexora system is ready!");
-    });
-  }
-
   document.getElementById("restoreFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -4009,20 +3971,29 @@ document.addEventListener("DOMContentLoaded", () => {
   initFirebaseGoogleAuth();
   evaluateSecurityLock();
   setTimeout(checkMonthEndAutoReport, 900);
-  syncFromServer(true).then(() => {
+  syncFromServer(false).then(async () => {
     if (cloudConfig && cloudConfig.dbUrl) {
-      pullFromCloud(false);
+      await pullFromCloud(false);
       connectCloudSse();
     }
-    setTimeout(maybeShowFirstTimeWizard, 350);
   });
 
-  // Fallback polling every 6 seconds (SSE handles instant updates)
-  setInterval(() => {
+  const triggerWakeupSync = () => {
     const anyModalOpen = Array.from(document.querySelectorAll(".modal-backdrop")).some((m) => !m.hidden);
-    if (!anyModalOpen) {
-      if (desktopMode) syncFromServer(false);
-      if (cloudConfig && cloudConfig.dbUrl) pullFromCloud(false);
+    if (anyModalOpen) return;
+    if (desktopMode) syncFromServer(false);
+    if (cloudConfig && cloudConfig.dbUrl) {
+      pullFromCloud(false);
+      if (!cloudSseSource) connectCloudSse();
     }
-  }, 6000);
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) triggerWakeupSync();
+  });
+  window.addEventListener("focus", triggerWakeupSync);
+  window.addEventListener("online", triggerWakeupSync);
+
+  // Fallback polling every 5 seconds (SSE handles instant updates)
+  setInterval(triggerWakeupSync, 5000);
 });

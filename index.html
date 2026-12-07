@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
@@ -470,13 +470,12 @@
                 <span data-i18n="bankDetailsLabel">Bank / Payment Details (for Invoices)</span>
                 <textarea id="settingBankDetails" rows="2"></textarea>
               </label>
-              <label class="checkbox-inline hide-home-tick-box">
+              <label class="checkbox-inline">
                 <input type="checkbox" id="settingHideJobsOnHome" />
                 <span data-i18n="hideJobsOnHomeGlobalLabel">Hide Jobs from Home View (Dashboard &amp; View-Only)</span>
               </label>
-              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <div>
                 <button type="submit" class="btn btn-primary" data-i18n="saveSettingsBtn">Save Company Details</button>
-                <button type="button" class="btn btn-accent" onclick="openSetupWizardModal(true)" data-i18n="openSetupWizardBtn">New System Setup Wizard</button>
               </div>
             </form>
           </div>
@@ -496,10 +495,7 @@
               <div class="form-row">
                 <label>
                   <span data-i18n="cloudChannelLabel">Company Sync Key</span>
-                  <div style="display:flex; gap:6px;">
-                    <input type="text" id="cloudChannel" value="" placeholder="nexora-xxxxxx" style="flex:1;" />
-                    <button type="button" class="btn btn-sm btn-ghost" onclick="fillNewSyncKey()" data-i18n="newKeyBtn">New Key</button>
-                  </div>
+                  <input type="text" id="cloudChannel" value="vh-engineering" placeholder="vh-engineering" />
                 </label>
                 <label>
                   <span data-i18n="cloudAuthLabel">Auth Secret (Optional)</span>
@@ -508,7 +504,7 @@
               </div>
               <label>
                 <span data-i18n="cloudWebUrlLabel">Hosted Web App URL (GitHub Pages)</span>
-                <input type="url" id="cloudWebUrl" placeholder="https://username.github.io/nexora/" />
+                <input type="url" id="cloudWebUrl" placeholder="https://username.github.io/vh-engineering/" />
               </label>
               <div style="display:flex; gap:10px; flex-wrap:wrap;">
                 <button type="submit" class="btn btn-primary" data-i18n="saveCloudBtn">Save &amp; Connect Cloud</button>
@@ -996,7 +992,7 @@
       <span data-i18n="mbNavHomeCash">Home Cash</span>
     </button>
     <button type="button" class="mb-nav-item mb-cashout-nav" data-tab="cashout" onclick="openMobileCashOutView()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M13 9l3 3-3 3"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
       <span data-i18n="mbNavCashOut">Cash Out</span>
     </button>
     <button type="button" class="mb-nav-item mb-more-btn" onclick="openMobileMoreModal()">
@@ -1113,66 +1109,6 @@
         <button type="button" class="btn btn-success" onclick="triggerPwaInstall()" data-i18n="installAppBtn">Install App</button>
         <button type="button" class="btn btn-primary" onclick="closeModal('installGuideModal')" data-i18n="closeBtn">Close</button>
       </div>
-    </div>
-  </div>
-
-  <!-- MODAL: FIRST-TIME NEW SYSTEM SETUP WIZARD -->
-  <div id="setupWizardModal" class="modal-backdrop no-print" hidden>
-    <div class="modal-card modal-card-wide">
-      <div class="modal-header">
-        <h3 data-i18n="setupWizardTitle">Welcome to Nexora — Create Your New System</h3>
-        <button type="button" class="icon-close" onclick="skipSetupWizard()">&times;</button>
-      </div>
-      <form id="setupWizardForm" class="form-stack">
-        <p class="muted-text" style="padding:0; margin:0;" data-i18n="setupWizardDesc">
-          Set up your own separate business system with a unique Sync Key and your own Web/Mobile URL.
-        </p>
-        <div class="form-row">
-          <label>
-            <span data-i18n="companyNameLabel">Company Name</span>
-            <input type="text" id="wizCompanyName" placeholder="e.g. Silva Traders" required />
-          </label>
-          <label>
-            <span data-i18n="companyTaglineLabel">Tagline / Services</span>
-            <input type="text" id="wizTagline" placeholder="Sales, Services & Accounts" />
-          </label>
-        </div>
-        <div class="form-row">
-          <label>
-            <span data-i18n="companyPhoneLabel">Phone Number</span>
-            <input type="text" id="wizPhone" placeholder="077 ..." />
-          </label>
-          <label>
-            <span data-i18n="currencyLabel">Currency Prefix</span>
-            <input type="text" id="wizCurrency" value="Rs." maxlength="8" required />
-          </label>
-        </div>
-        <div class="form-row">
-          <label>
-            <span data-i18n="wizSyncKeyLabel">Unique System Key (Auto-Generated)</span>
-            <div style="display:flex; gap:6px;">
-              <input type="text" id="wizSyncKey" required style="flex:1;" />
-              <button type="button" class="btn btn-sm btn-ghost" onclick="document.getElementById('wizSyncKey').value = generateUniqueSyncKey();" data-i18n="newKeyBtn">New Key</button>
-            </div>
-          </label>
-          <label>
-            <span data-i18n="wizPinLabel">Optional Security PIN (4-8 digits)</span>
-            <input type="password" id="wizPin" inputmode="numeric" maxlength="8" placeholder="Optional" />
-          </label>
-        </div>
-        <label>
-          <span data-i18n="wizDbUrlLabel">Your New Firebase Realtime Database URL (Optional — for 24/7 Cloud)</span>
-          <input type="url" id="wizDbUrl" placeholder="https://your-new-project-default-rtdb.firebasedatabase.app" />
-        </label>
-        <label>
-          <span data-i18n="wizWebUrlLabel">Your New Hosted Web App URL (Optional — GitHub Pages / Netlify)</span>
-          <input type="url" id="wizWebUrl" placeholder="https://yourname.github.io/nexora/" />
-        </label>
-        <div class="modal-footer" style="flex-wrap:wrap;">
-          <button type="button" class="btn btn-ghost" onclick="skipSetupWizard()" data-i18n="skipSetupBtn">Skip (Use Offline Now)</button>
-          <button type="submit" class="btn btn-success" data-i18n="startSystemBtn">Create My System &amp; Start</button>
-        </div>
-      </form>
     </div>
   </div>
 

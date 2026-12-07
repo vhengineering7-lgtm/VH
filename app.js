@@ -255,7 +255,14 @@ const I18N = {
     hideJobsOnHomeGlobalLabel: "Hide Jobs from Home View (Dashboard & View-Only)",
     jobHideHomeTickLabel: "Hide this job from Home / View-Only View",
     hiddenOnHomeTag: "Hidden on Home",
-    addCashOutQuickBtn: "- Cash Out"
+    addCashOutQuickBtn: "- Cash Out",
+    autoBackupTitle: "Auto-Save Backup System",
+    autoBackupLabel: "Auto-Save backup snapshots on changes (keeps last 10 in app)",
+    autoBackupDownloadLabel: "Auto-download daily .json backup file (once per day)",
+    saveBackupNowBtn: "Save Auto-Backup Now",
+    openBackupsFolderBtn: "Open PC Backups Folder",
+    noAutoBackups: "No auto-backups saved yet. Records auto-backup when you save.",
+    btnRestore: "Restore"
   },
   si: {
     brandTagline: "ව්‍යාපාර සහ ගිණුම් පද්ධතිය",
@@ -497,7 +504,14 @@ const I18N = {
     hideJobsOnHomeGlobalLabel: "මුළු App එකේම Jobs, Home View එකේ නොපෙන්වන්න",
     jobHideHomeTickLabel: "මෙම Job එක Home / View-Only එකේ නොපෙන්වන්න",
     hiddenOnHomeTag: "Home සැඟවී ඇත",
-    addCashOutQuickBtn: "- Cash Out"
+    addCashOutQuickBtn: "- Cash Out",
+    autoBackupTitle: "Auto-Save Backup පද්ධතිය",
+    autoBackupLabel: "වෙනස්කම් සුරැකීමේදී ඉබේම Auto-Backup සුරකින්න (අවසන් 10)",
+    autoBackupDownloadLabel: "දිනපතා ස්වයංක්‍රීයව .json Backup ගොනුව Download කරන්න",
+    saveBackupNowBtn: "දැන් Auto-Backup සුරකින්න",
+    openBackupsFolderBtn: "PC Backups Folder එක අරින්න",
+    noAutoBackups: "තවම Auto-Backups සුරැකී නැත.",
+    btnRestore: "Restore"
   }
 };
 
@@ -512,7 +526,9 @@ function getDefaultData() {
       currency: "Rs.",
       bankDetails: "",
       lang: "en",
-      hideJobsOnHome: false
+      hideJobsOnHome: false,
+      autoBackup: true,
+      autoBackupDownload: false
     },
     jobs: [],
     income: [],
@@ -983,6 +999,7 @@ function saveState(skipCloud = false) {
   if (!skipCloud && cloudConfig && cloudConfig.dbUrl) {
     pushToCloud(json, false);
   }
+  saveAutoBackupSnapshot(false, "Auto");
 }
 
 async function pushToCloud(jsonOverride = null, manual = false) {
@@ -1148,6 +1165,8 @@ async function syncFromServer(manual = false) {
           desktopMode = true;
           const openBtn = document.getElementById("openReportsFolderBtn");
           if (openBtn) openBtn.hidden = false;
+          const openBakBtn = document.getElementById("openBackupsFolderBtn");
+          if (openBakBtn) openBakBtn.hidden = false;
 
           const isLocalHost = location.hostname === "127.0.0.1" || location.hostname === "localhost";
           const syncNote = document.getElementById("syncStatusNote");
@@ -2476,6 +2495,11 @@ function renderSettingsForm() {
   document.getElementById("settingBankDetails").value = state.settings.bankDetails || "";
   const hideGlobalEl = document.getElementById("settingHideJobsOnHome");
   if (hideGlobalEl) hideGlobalEl.checked = Boolean(state.settings.hideJobsOnHome);
+  const autoBakEl = document.getElementById("settingAutoBackup");
+  if (autoBakEl) autoBakEl.checked = state.settings.autoBackup !== false;
+  const autoDlEl = document.getElementById("settingAutoBackupDownload");
+  if (autoDlEl) autoDlEl.checked = Boolean(state.settings.autoBackupDownload);
+  renderAutoBackupsList();
 
   const dbEl = document.getElementById("cloudDbUrl");
   if (dbEl) {
@@ -3536,6 +3560,146 @@ function downloadBlob(content, filename, type) {
   URL.revokeObjectURL(url);
 }
 
+const AUTO_BACKUP_KEY = "vh_auto_backups_v1";
+const AUTO_BACKUP_META_KEY = "vh_auto_backup_meta_v1";
+
+function loadAutoBackups() {
+  try {
+    const raw = localStorage.getItem(AUTO_BACKUP_KEY);
+    const list = raw ? JSON.parse(raw) : [];
+    return Array.isArray(list) ? list : [];
+  } catch {
+    return [];
+  }
+}
+
+function getBackupSummaryText(dataObj) {
+  const j = Array.isArray(dataObj.jobs) ? dataObj.jobs.length : 0;
+  const i = Array.isArray(dataObj.income) ? dataObj.income.length : 0;
+  const e = Array.isArray(dataObj.expenses) ? dataObj.expenses.length : 0;
+  const h = Array.isArray(dataObj.homeDeposits) ? dataObj.homeDeposits.length : 0;
+  return `${j} Jobs · ${i} In · ${e} Exp · ${h} Home`;
+}
+
+function maybeAutoDownloadDailyBackup() {
+  if (isViewOnly() || !state.settings || !state.settings.autoBackupDownload || !hasAnyRecords(state)) return;
+  try {
+    const rawMeta = localStorage.getItem(AUTO_BACKUP_META_KEY);
+    const meta = rawMeta ? JSON.parse(rawMeta) : {};
+    const today = getTodayStr();
+    if (meta.lastDownloadDate === today) return;
+    meta.lastDownloadDate = today;
+    localStorage.setItem(AUTO_BACKUP_META_KEY, JSON.stringify(meta));
+    exportBackupJson();
+  } catch {}
+}
+
+function saveAutoBackupSnapshot(force = false, reason = "Auto") {
+  if (isViewOnly() || !hasAnyRecords(state)) return false;
+  if (!force && state.settings && state.settings.autoBackup === false) return false;
+  const list = loadAutoBackups();
+  const now = Date.now();
+  const today = getTodayStr();
+  const summary = getBackupSummaryText(state);
+  const latest = list[0];
+
+  if (!force && latest) {
+    const elapsed = now - (Number(latest.ts) || 0);
+    if (elapsed < 300000 && latest.date === today) {
+      maybeAutoDownloadDailyBackup();
+      return false;
+    }
+    if (latest.summary === summary && latest.date === today && elapsed < 3600000) {
+      maybeAutoDownloadDailyBackup();
+      return false;
+    }
+  }
+
+  const snap = {
+    ts: now,
+    date: today,
+    timeLabel: new Date(now).toLocaleString(),
+    reason,
+    summary,
+    data: JSON.parse(JSON.stringify(state))
+  };
+  const next = [snap, ...list].slice(0, 10);
+  while (next.length > 0) {
+    try {
+      localStorage.setItem(AUTO_BACKUP_KEY, JSON.stringify(next));
+      break;
+    } catch {
+      next.pop();
+    }
+  }
+  renderAutoBackupsList();
+  maybeAutoDownloadDailyBackup();
+  return true;
+}
+
+async function saveAutoBackupNow() {
+  if (isViewOnly()) return;
+  saveAutoBackupSnapshot(true, "Manual");
+  if (desktopMode) {
+    try { await fetch("/api/backup-now", { method: "POST" }); } catch {}
+  }
+  showToast("Auto-Backup saved!");
+}
+
+function restoreAutoBackup(idx) {
+  if (isViewOnly()) return;
+  const list = loadAutoBackups();
+  const snap = list[idx];
+  if (!snap || !snap.data) return;
+  if (!confirm(`Restore backup from ${snap.timeLabel || snap.date} (${snap.summary})?`)) return;
+  saveAutoBackupSnapshot(true, "Before Restore");
+  state = normalizeState(snap.data);
+  saveState();
+  applyLanguage();
+  applyViewOnlyMode();
+  renderAll();
+  showToast("Auto-Backup restored!");
+}
+
+function downloadAutoBackup(idx) {
+  const list = loadAutoBackups();
+  const snap = list[idx];
+  if (!snap || !snap.data) return;
+  const safeSlug = ((snap.data.settings && snap.data.settings.companyName) || "My-Business").replace(/[^a-zA-Z0-9_-]+/g, "-");
+  downloadBlob(JSON.stringify(snap.data, null, 2), `${safeSlug}-AutoBackup-${snap.date || getTodayStr()}.json`, "application/json");
+}
+
+async function openBackupsFolder() {
+  if (!desktopMode) return;
+  try { await fetch("/api/open-backups", { method: "POST" }); } catch {}
+}
+
+function renderAutoBackupsList() {
+  const box = document.getElementById("autoBackupList");
+  if (!box) return;
+  const list = loadAutoBackups();
+  if (list.length === 0) {
+    box.innerHTML = `<div class="muted-text" style="padding:4px 0;">${escapeHtml(t("noAutoBackups"))}</div>`;
+    return;
+  }
+  box.innerHTML = list
+    .map(
+      (s, idx) => `
+        <div class="ab-row">
+          <div class="ab-info">
+            <strong>${escapeHtml(s.timeLabel || s.date)} · ${escapeHtml(s.reason || "Auto")}</strong>
+            <span class="text-muted">${escapeHtml(s.summary || "")}</span>
+          </div>
+          <div class="ab-actions">
+            <button type="button" class="btn btn-sm btn-primary" onclick="restoreAutoBackup(${idx})">${escapeHtml(t("btnRestore"))}</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="downloadAutoBackup(${idx})">.json</button>
+          </div>
+        </div>
+      `
+    )
+    .join("");
+}
+
 function exportBackupJson() {
   const json = JSON.stringify(state, null, 2);
   const safeSlug = (state.settings.companyName || "My-Business").replace(/[^a-zA-Z0-9_-]+/g, "-");
@@ -3596,6 +3760,7 @@ function loadSampleData() {
 function clearAllData() {
   if (isViewOnly()) return;
   if (!confirm("Delete ALL records?")) return;
+  saveAutoBackupSnapshot(true, "Before Clear");
   const keepSettings = { ...state.settings };
   state = getDefaultData();
   state.settings = keepSettings;
@@ -3928,6 +4093,24 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const autoBakEl = document.getElementById("settingAutoBackup");
+  if (autoBakEl) {
+    autoBakEl.addEventListener("change", () => {
+      state.settings.autoBackup = autoBakEl.checked;
+      saveState();
+      showToast("Saved!");
+    });
+  }
+  const autoDlEl = document.getElementById("settingAutoBackupDownload");
+  if (autoDlEl) {
+    autoDlEl.addEventListener("change", () => {
+      state.settings.autoBackupDownload = autoDlEl.checked;
+      saveState();
+      if (autoDlEl.checked) maybeAutoDownloadDailyBackup();
+      showToast("Saved!");
+    });
+  }
+
   document.getElementById("restoreFileInput").addEventListener("change", (e) => {
     const file = e.target.files[0];
     if (!file) return;
@@ -3938,6 +4121,7 @@ document.addEventListener("DOMContentLoaded", () => {
         if (!Array.isArray(parsed.jobs) || !Array.isArray(parsed.income) || !Array.isArray(parsed.expenses)) {
           throw new Error("Invalid backup format");
         }
+        saveAutoBackupSnapshot(true, "Before Restore");
         state = normalizeState(parsed);
         saveState();
         applyLanguage();

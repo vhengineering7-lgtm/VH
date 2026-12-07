@@ -606,6 +606,27 @@
             <hr class="divider" />
 
             <div class="card-header" style="padding-left:0; padding-right:0;">
+              <h3 data-i18n="autoBackupTitle">Auto-Save Backup System</h3>
+            </div>
+            <div class="form-stack" style="gap:10px;">
+              <label class="checkbox-inline">
+                <input type="checkbox" id="settingAutoBackup" checked />
+                <span data-i18n="autoBackupLabel">Auto-Save backup snapshots on changes (keeps last 10 in app)</span>
+              </label>
+              <label class="checkbox-inline">
+                <input type="checkbox" id="settingAutoBackupDownload" />
+                <span data-i18n="autoBackupDownloadLabel">Auto-download daily .json backup file (once per day)</span>
+              </label>
+              <div class="backup-actions">
+                <button type="button" class="btn btn-success" onclick="saveAutoBackupNow()" data-i18n="saveBackupNowBtn">Save Auto-Backup Now</button>
+                <button type="button" id="openBackupsFolderBtn" class="btn btn-ghost" onclick="openBackupsFolder()" data-i18n="openBackupsFolderBtn" hidden>Open PC Backups Folder</button>
+              </div>
+              <div id="autoBackupList" class="auto-backup-list"></div>
+            </div>
+
+            <hr class="divider" />
+
+            <div class="card-header" style="padding-left:0; padding-right:0;">
               <h3 data-i18n="demoDataTitle">Sample Data &amp; Reset</h3>
             </div>
             <div class="backup-actions">

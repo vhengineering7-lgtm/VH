@@ -1132,6 +1132,37 @@ body.view-hide-jobs #todayJobsCard {
   background: rgba(248, 113, 113, 0.28);
 }
 
+/* Auto-Save Backup List */
+.auto-backup-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ab-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.ab-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 12.5px;
+}
+.ab-info strong { font-size: 13px; }
+.ab-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .badge-btn {
   border: 1px solid rgba(0, 0, 0, 0.08);
   font-family: inherit;
@@ -1925,6 +1956,10 @@ body.view-hide-jobs #todayJobsCard {
   }
   .job-detail-meta a {
     color: #38bdf8;
+  }
+  .ab-row {
+    background: rgba(255, 255, 255, 0.04);
+    border-color: rgba(255, 255, 255, 0.1);
   }
   .more-c-green { border-left: 4px solid #34d399 !important; }
   .more-c-red { border-left: 4px solid #f87171 !important; }
